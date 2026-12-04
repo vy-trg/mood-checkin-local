@@ -32,11 +32,15 @@ export async function getStoragePersistenceStatus(mode: AppMode = 'local'): Prom
   }
 }
 
+export function getSourceReferences() {
+  return sources.map((source) => ({ ...source }))
+}
+
 export async function getAboutInfo(mode: AppMode = 'local') {
   const persistenceStatus = await getStoragePersistenceStatus(mode)
 
   return {
-    sources: sources.map((source) => ({ ...source })),
+    sources: getSourceReferences(),
     dataUse: 'Emotion words help you describe your experience. Published word ratings describe groups of raters and cannot measure how you personally feel.',
     storage: {
       personal: 'Personal check-ins are stored in IndexedDB in this browser profile. The app does not encrypt or send these check-ins to a server.',

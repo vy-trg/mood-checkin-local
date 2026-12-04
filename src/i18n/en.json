@@ -54,5 +54,36 @@
     "lifeline": "Crisis support when you need someone to talk to.",
     "beyond-blue": "Mental health counselling and support.",
     "13yarn": "Crisis support for Aboriginal and Torres Strait Islander people."
+  },
+  "nav": "Main views",
+  "checkIn": "Check-in",
+  "insights": "This week",
+  "clinicalNote": "This app is for reflection. It is not a clinical or diagnostic tool.",
+  "loading": "Loading…",
+  "retry": "Try again",
+  "weekly": {
+    "legacyContext": {"work": "Work", "hobbies": "Hobbies"},
+    "title": "Your week in check-ins",
+    "empty": "No check-ins yet this week.",
+    "loadError": "We couldn’t open your check-ins on this device.",
+    "count": "Check-ins this week",
+    "zones": "Zones you selected this week",
+    "emotions": "Emotion words you selected this week",
+    "context": "Context you recorded",
+    "sleep": "Sleep you recorded",
+    "average": "Average hours logged",
+    "common": "Most frequently logged hours",
+    "missing": "Check-ins without sleep hours",
+    "reminder": "You logged unpleasant feelings in your last two check-ins. If you’d like, take a moment to notice how you feel now or reach out to someone you trust."
+  },
+  "storage": {
+    "title": "Where your data is",
+    "persistLabel": "Browser storage persistence",
+    "pending": "Checking storage status…",
+    "persistent": "Persistent storage is enabled. Clearing site data can still remove your check-ins.",
+    "not-persistent": "Persistent storage is off. Your browser may remove site data when it needs space.",
+    "unsupported": "This browser doesn’t let the app check storage persistence.",
+    "unknown": "The app couldn’t check your browser’s storage status.",
+    "not-applicable": "Demo check-ins are held in memory until you exit or reload."
   }
 }
