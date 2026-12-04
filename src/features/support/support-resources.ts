@@ -1,3 +1,4 @@
+import { timestampInMilliseconds } from '../../domain/checkin-time'
 import type { CheckIn } from '../../types/checkin'
 
 export const AUSTRALIAN_SUPPORT_RESOURCES = [
@@ -41,7 +42,7 @@ export function getCheckInReminder(checkIns: readonly ZoneCheckIn[]): string | n
   if (checkIns.length < 2) return null
 
   const recent = [...checkIns]
-    .sort((first, second) => first.createdAt - second.createdAt)
+    .sort((first, second) => timestampInMilliseconds(first.createdAt) - timestampInMilliseconds(second.createdAt))
     .slice(-2)
   const bothUnpleasant = recent.every((checkIn) => {
     const zone = checkIn.selectedZone ?? checkIn.zone

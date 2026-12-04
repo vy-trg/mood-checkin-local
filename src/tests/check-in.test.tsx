@@ -1,0 +1,119 @@
+import { IDBFactory } from 'fake-indexeddb'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import App from '../App'
+import { CheckInService, dataset, termsForZone, validateDraft, zones } from '../features/check-in/check-in-service'
+import { TermPicker, ZoneGrid } from '../features/check-in/CheckInFlow'
+import { DemoSession } from '../features/demo/demo-session'
+import { messages } from '../i18n/messages'
+import { IndexedDBRepository } from '../storage/indexed-db'
+
+const term = dataset.emotions[0]
+const date = new Date('2026-12-04T15:30:00.000Z')
+const timezone = 'Australia/Brisbane'
+const selection = { zone: 'tense-active', term, language: 'vi' } as const
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('bilingual check-in presentation', () => {
+  it('renders the default Vietnamese UI and both language controls', () => {
+    const markup = renderToStaticMarkup(<App />)
+    expect(markup).toContain(messages.vi.zoneTitle)
+    expect(markup).toContain('Tiếng Việt')
+    expect(markup).toContain('English')
+    expect(markup).toContain(messages.vi.support)
+  })
+
+  it('renders all zone and term labels in the active language with the alternate term visible', () => {
+    for (const language of ['vi', 'en'] as const) {
+      const zoneMarkup = renderToStaticMarkup(<ZoneGrid copy={messages[language]} choose={() => {}} />)
+      for (const zone of zones) {
+        expect(zoneMarkup).toContain(messages[language].zones[zone].name)
+        expect(termsForZone(zone)).toHaveLength(dataset.emotions.length)
+      }
+
+      const terms = renderToStaticMarkup(<TermPicker language={language} terms={[term]} choose={() => {}} />)
+      expect(terms).toContain('<strong>' + term.labels[language] + '</strong>')
+      expect(terms).toContain(language === 'vi' ? 'lang="en">Anxious' : 'lang="vi">Lo lắng')
+    }
+  })
+
+  it('makes a disagreement visible on a term with conflicting source placements', () => {
+    const flagged = {
+      ...term,
+      placement: {
+        method: 'two-source-mean', coordinates: { valence: 0.5, arousal: 0.5 },
+        zone: 'bright-active', disagreement: true, zoneMismatch: true,
+      },
+    } as const
+    expect(renderToStaticMarkup(<TermPicker language="en" terms={[flagged]} choose={() => {}} />))
+      .toContain(messages.en.disagreement)
+  })
+})
+
+describe('check-in save', () => {
+  it('validates a quick check-in without context and keeps the selected term and local date', () => {
+    const result = validateDraft(selection, {}, date, timezone, 'one')
+    expect(result.success).toBe(true)
+    expect(result.data).toMatchObject({
+      createdAt: '2026-12-04T15:30:00.000Z',
+      localDate: '2026-12-05',
+      timezone,
+      datasetVersion: 1,
+      selectedZone: 'tense-active',
+      selectedTerm: { text: 'Lo lắng', language: 'vi' },
+    })
+    expect(result.data?.sleepHours).toBeUndefined()
+    expect(result.data?.context).toBeUndefined()
+  })
+
+  it.each(['-1', '24.1', 'not a number'])('rejects invalid sleep hours (%s)', (sleep) => {
+    const result = validateDraft(selection, { sleep }, date, timezone, 'one')
+    expect(result.error?.issues[0]?.path).toEqual(['sleepHours'])
+  })
+
+  it.each(['0', '7.5', '24'])('keeps valid sleep and optional structured context (%s)', (sleep) => {
+    const result = validateDraft({ ...selection, language: 'en' }, {
+      sleep, location: 'home', activity: 'rest', companion: 'alone',
+    }, date, timezone, 'one')
+    expect(result.data).toMatchObject({
+      selectedTerm: { text: 'Anxious', language: 'en' },
+      sleepHours: Number(sleep),
+      context: { location: 'home', activity: 'rest', companion: 'alone' },
+      contextTags: ['home', 'rest', 'alone'],
+    })
+    expect(validateDraft(selection, { location: 'Alone' }, date, timezone, 'one').success).toBe(false)
+  })
+
+  it('routes saves to the active store and requests persistence only on the first personal save', async () => {
+    vi.stubGlobal('indexedDB', new IDBFactory())
+    const persist = vi.fn().mockResolvedValue(false)
+    vi.stubGlobal('navigator', { storage: { persist } })
+    const service = new CheckInService(new DemoSession(new IndexedDBRepository()))
+    const personal = service.session.repository
+    const result = validateDraft(selection, { sleep: '7.5' }, date, timezone, 'one')
+    if (!result.success) throw result.error
+
+    const demo = await service.session.enterDemo([])
+    await service.save(result.data)
+    expect(persist).not.toHaveBeenCalled()
+    await expect(demo.getAll()).resolves.toEqual([result.data])
+    await expect(personal.getAll()).resolves.toEqual([])
+    service.session.exitDemo()
+
+    await service.save(result.data)
+    await service.save({ ...result.data, id: 'two' })
+    expect(persist).toHaveBeenCalledOnce()
+    await expect(personal.getAll()).resolves.toEqual([result.data, { ...result.data, id: 'two' }])
+  })
+
+  it('saves on browsers without persistence support', async () => {
+    vi.stubGlobal('indexedDB', new IDBFactory())
+    vi.stubGlobal('navigator', {})
+    const service = new CheckInService()
+    const result = validateDraft(selection, {}, date, timezone, 'one')
+    if (!result.success) throw result.error
+    await service.save(result.data)
+    await expect(service.session.repository.getAll()).resolves.toEqual([result.data])
+  })
+})

@@ -1,5 +1,6 @@
 import type { CheckIn } from '../types/checkin'
 import type { EmotionZone } from '../types/emotion'
+import { timestampInMilliseconds } from './checkin-time'
 
 export interface WeeklyWindow {
   /** Week boundaries in Unix milliseconds, calculated in the reporting time zone. */
@@ -66,7 +67,8 @@ export function calculateWeeklyPatterns(
   const sleepFrequencies = new Map<number, number>()
 
   for (const checkIn of checkIns) {
-    const { createdAt, contextTags, sleepHours } = checkIn
+    const { contextTags, sleepHours } = checkIn
+    const createdAt = timestampInMilliseconds(checkIn.createdAt)
     if (!(createdAt >= start && (inclusive ? createdAt <= end : createdAt < end))) continue
 
     checkInCount += 1

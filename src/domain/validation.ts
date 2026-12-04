@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { APP_MODES } from '../types/app-mode'
+import { CONTEXT_OPTIONS } from '../types/checkin'
 import type { CheckIn } from '../types/checkin'
 import type { Emotion, EmotionDataset, EmotionRatings } from '../types/emotion'
 import { calculateEmotionPlacement } from './emotion-placement'
@@ -32,7 +33,18 @@ const emotionZoneSchema = z.enum(['tense-active', 'bright-active', 'heavy-quiet'
 export const checkInSchema = z.object({
   id: nonEmptyText,
   emotionId: nonEmptyText,
-  createdAt: z.int(),
+  createdAt: z.union([z.int(), z.iso.datetime()]),
+  selectedTerm: z.object({
+    text: nonEmptyText,
+    language: z.enum(['vi', 'en']),
+  }).optional(),
+  datasetVersion: z.int().positive().optional(),
+  timezone: nonEmptyText.optional(),
+  context: z.object({
+    location: z.enum(CONTEXT_OPTIONS.location).optional(),
+    companion: z.enum(CONTEXT_OPTIONS.companion).optional(),
+    activity: z.enum(CONTEXT_OPTIONS.activity).optional(),
+  }).optional(),
   localDate: z.iso.date().optional(),
   selectedZone: emotionZoneSchema.optional(),
   emotion: z.object({ lexemeId: nonEmptyText }).optional(),
