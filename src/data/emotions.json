@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "emotions": [
+    {
+      "id": "anxious",
+      "labels": {
+        "en": "Anxious",
+        "vi": "Lo lắng"
+      },
+      "ratings": {},
+      "placement": {
+        "method": "unavailable"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "excited",
+      "labels": {
+        "en": "Excited",
+        "vi": "Hào hứng"
+      },
+      "ratings": {},
+      "placement": {
+        "method": "unavailable"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "sad",
+      "labels": {
+        "en": "Sad",
+        "vi": "Buồn"
+      },
+      "ratings": {},
+      "placement": {
+        "method": "unavailable"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "calm",
+      "labels": {
+        "en": "Calm",
+        "vi": "Bình tĩnh"
+      },
+      "ratings": {},
+      "placement": {
+        "method": "unavailable"
+      },
+      "inferredFromEnglish": false
+    }
+  ]
+}

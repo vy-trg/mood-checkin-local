@@ -17,10 +17,10 @@ export interface Emotion {
 }
 
 export type EmotionZone =
-  | 'pleasant-high-energy'
-  | 'pleasant-low-energy'
-  | 'unpleasant-high-energy'
-  | 'unpleasant-low-energy'
+  | 'bright-active'
+  | 'calm-quiet'
+  | 'tense-active'
+  | 'heavy-quiet'
 
 interface PlacedEmotion {
   coordinates: EmotionAxes
@@ -38,3 +38,11 @@ export type EmotionPlacement =
       source: keyof EmotionRatings
     })
   | { method: 'unavailable' }
+
+export interface EmotionDataset {
+  schemaVersion: 1
+  emotions: Array<Emotion & {
+    placement: EmotionPlacement
+    inferredFromEnglish: boolean
+  }>
+}

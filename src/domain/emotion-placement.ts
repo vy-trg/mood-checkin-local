@@ -9,9 +9,9 @@ const ZONE_THRESHOLD = 0.5
 const DISAGREEMENT_THRESHOLD = 0.20
 
 function getZone({ valence, arousal }: EmotionAxes): EmotionZone {
-  const valenceBand = valence >= ZONE_THRESHOLD ? 'pleasant' : 'unpleasant'
-  const arousalBand = arousal >= ZONE_THRESHOLD ? 'high-energy' : 'low-energy'
-  return `${valenceBand}-${arousalBand}`
+  const active = arousal >= ZONE_THRESHOLD
+  if (valence >= ZONE_THRESHOLD) return active ? 'bright-active' : 'calm-quiet'
+  return active ? 'tense-active' : 'heavy-quiet'
 }
 
 function normalizeWarriner(score: number): number {
@@ -24,7 +24,7 @@ function hasFiniteAxes(axes: EmotionAxes | undefined): axes is EmotionAxes {
     && Number.isFinite(axes.arousal)
 }
 
-export function placeEmotion({ nrc, warriner }: EmotionRatings): EmotionPlacement {
+export function calculateEmotionPlacement({ nrc, warriner }: EmotionRatings): EmotionPlacement {
   const normalizedNrc = hasFiniteAxes(nrc)
     && nrc.valence >= 0 && nrc.valence <= 1
     && nrc.arousal >= 0 && nrc.arousal <= 1
@@ -78,3 +78,5 @@ export function placeEmotion({ nrc, warriner }: EmotionRatings): EmotionPlacemen
 
   return { method: 'unavailable' }
 }
+
+export { calculateEmotionPlacement as placeEmotion }
