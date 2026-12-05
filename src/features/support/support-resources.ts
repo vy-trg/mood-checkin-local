@@ -34,7 +34,7 @@ export const AUSTRALIAN_SUPPORT_RESOURCES = [
 export const MINDFRAME_LANGUAGE_GUIDELINES_URL =
   'https://cdn.mindframe.org.au/assets/src/uploads/Our_words_matter_Guidelines_for_language_use.pdf'
 
-type ZoneCheckIn = Pick<CheckIn, 'localDate' | 'selectedZone' | 'zone'>
+type ZoneCheckIn = Pick<CheckIn, 'localDate' | 'zone'>
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -47,11 +47,8 @@ function dayNumber(localDate: string): number {
 /** True when each of the 3 consecutive local dates ending today or yesterday has an unpleasant check-in. */
 export function shouldShowGentleReminder(checkIns: readonly ZoneCheckIn[], today: string): boolean {
   const unpleasantDays = new Set(checkIns
-    .filter((checkIn) => {
-      const zone = checkIn.selectedZone ?? checkIn.zone
-      return checkIn.localDate && (zone === 'tense-active' || zone === 'heavy-quiet')
-    })
-    .map(({ localDate }) => dayNumber(localDate as string)))
+    .filter(({ zone }) => zone === 'tense-active' || zone === 'heavy-quiet')
+    .map(({ localDate }) => dayNumber(localDate)))
   const todayNumber = dayNumber(today)
   return [todayNumber, todayNumber - 1].some((end) =>
     [end, end - 1, end - 2].every((date) => unpleasantDays.has(date)))

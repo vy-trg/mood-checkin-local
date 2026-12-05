@@ -30,28 +30,24 @@ export const emotionSchema = z.object({
 
 const emotionZoneSchema = z.enum(['tense-active', 'bright-active', 'heavy-quiet', 'calm-quiet'])
 
-export const checkInSchema = z.object({
+export const checkInSchema = z.strictObject({
   id: nonEmptyText,
+  createdAt: z.iso.datetime(),
+  localDate: z.iso.date(),
+  timezone: nonEmptyText,
   emotionId: nonEmptyText,
-  createdAt: z.union([z.int(), z.iso.datetime()]),
-  selectedTerm: z.object({
+  zone: emotionZoneSchema,
+  term: z.strictObject({
     text: nonEmptyText,
     language: z.enum(['vi', 'en']),
-  }).optional(),
-  datasetVersion: z.int().positive().optional(),
-  timezone: nonEmptyText.optional(),
-  context: z.object({
+  }),
+  context: z.strictObject({
     location: z.enum(CONTEXT_OPTIONS.location).optional(),
     companion: z.enum(CONTEXT_OPTIONS.companion).optional(),
     activity: z.enum(CONTEXT_OPTIONS.activity).optional(),
-  }).optional(),
-  localDate: z.iso.date().optional(),
-  selectedZone: emotionZoneSchema.optional(),
-  emotion: z.object({ lexemeId: nonEmptyText }).optional(),
-  zone: emotionZoneSchema.optional(),
+  }),
   sleepHours: z.number().min(0).max(24).optional(),
-  contextTags: z.array(nonEmptyText).optional(),
-  note: z.string().optional(),
+  datasetVersion: z.int().positive(),
 }) satisfies z.ZodType<CheckIn>
 
 export const appModeSchema = z.enum(APP_MODES)

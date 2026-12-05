@@ -1,7 +1,7 @@
 import type { CheckIn, CheckInRepository } from '../types/checkin'
 
 const DATABASE_NAME = 'mood-checkin-local'
-const DATABASE_VERSION = 1
+const DATABASE_VERSION = 2
 const CHECKINS = 'checkins'
 
 export class IndexedDBRepository implements CheckInRepository {
@@ -32,13 +32,11 @@ export class IndexedDBRepository implements CheckInRepository {
 
         try {
           const db = request.result
-          const checkIns = db.objectStoreNames.contains(CHECKINS)
-            ? transaction.objectStore(CHECKINS)
-            : db.createObjectStore(CHECKINS, { keyPath: 'id' })
-          for (const keyPath of ['createdAt', 'localDate', 'selectedZone', 'emotion.lexemeId']) {
-            if (!checkIns.indexNames.contains(keyPath)) {
-              checkIns.createIndex(keyPath, keyPath, { unique: false })
-            }
+          // v1 stored a different record shape. The app never shipped, so dropping it loses no user data.
+          if (db.objectStoreNames.contains(CHECKINS)) db.deleteObjectStore(CHECKINS)
+          const checkIns = db.createObjectStore(CHECKINS, { keyPath: 'id' })
+          for (const keyPath of ['createdAt', 'localDate', 'zone', 'emotionId']) {
+            checkIns.createIndex(keyPath, keyPath, { unique: false })
           }
           if (!db.objectStoreNames.contains('settings')) {
             db.createObjectStore('settings', { keyPath: 'key' })

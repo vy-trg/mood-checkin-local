@@ -9,14 +9,15 @@ import { WeeklyReport } from '../features/insights/WeeklyInsights'
 import { getWeeklyInsights } from '../features/insights/weekly-insights'
 import { SupportMenu } from '../features/support/SupportMenu'
 import type { CheckIn } from '../types/checkin'
+import { makeCheckIn } from './fixtures'
 
 const monday = new Date(2026, 10, 30)
 const friday = new Date(2026, 11, 4, 12)
 const nextMonday = new Date(2026, 11, 7)
-const checkIn: CheckIn = {
-  id: 'one', createdAt: monday.toISOString(), selectedZone: 'heavy-quiet',
-  emotionId: 'sad', contextTags: ['home'], sleepHours: 8, note: 'Private note, never shown in insights.',
-}
+const checkIn: CheckIn = makeCheckIn({
+  id: 'one', createdAt: monday.toISOString(), zone: 'heavy-quiet',
+  emotionId: 'sad', context: { location: 'home' }, sleepHours: 8,
+})
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -24,8 +25,8 @@ describe('weekly insights', () => {
   it('renders bilingual observations, counts, context and sleep', () => {
     const summary = getWeeklyInsights([
       checkIn,
-      { ...checkIn, id: 'two', createdAt: friday.getTime(), selectedZone: 'tense-active', sleepHours: undefined, contextTags: ['home', 'hobbies'] },
-      { ...checkIn, id: 'before', createdAt: monday.getTime() - 1, emotionId: 'anxious' },
+      { ...checkIn, id: 'two', createdAt: friday.toISOString(), zone: 'tense-active', sleepHours: undefined, context: { location: 'home', activity: 'rest' } },
+      { ...checkIn, id: 'before', createdAt: new Date(monday.getTime() - 1).toISOString(), emotionId: 'anxious' },
       { ...checkIn, id: 'after', createdAt: nextMonday.toISOString(), emotionId: 'anxious' },
     ], friday)
 
@@ -40,14 +41,14 @@ describe('weekly insights', () => {
     expect(english).toContain('<span>Home</span><strong>2</strong>')
     expect(english).toContain('<dt>Average hours logged</dt><dd>8</dd>')
     expect(summary.hasReminder).toBe(false)
-    expect(english).not.toMatch(/Private note|diagnos|symptom|caused|because|Anxious/)
+    expect(english).not.toMatch(/diagnos|symptom|caused|because|Anxious/)
     expect(vietnamese).toContain('<span>Buồn</span><strong>2</strong>')
-    expect(vietnamese).toContain('<span>Sở thích</span><strong>1</strong>')
+    expect(vietnamese).toContain('<span>Nghỉ ngơi</span><strong>1</strong>')
   })
 
   it('shows a gentle reminder after three unpleasant days, using check-ins from before this week', () => {
     const days = ['2026-11-29', '2026-11-30', '2026-12-01'].map((localDate, index) => (
-      { ...checkIn, id: localDate, localDate, createdAt: monday.getTime() + (index - 1) * 86_400_000 }
+      { ...checkIn, id: localDate, localDate, createdAt: new Date(monday.getTime() + (index - 1) * 86_400_000).toISOString() }
     ))
     const summary = getWeeklyInsights(days, new Date(2026, 11, 2, 12))
     expect(summary.hasReminder).toBe(true)
@@ -65,7 +66,7 @@ describe('weekly insights', () => {
   })
 
   it('omits optional observations and reminders without supporting entries', () => {
-    const summary = getWeeklyInsights([{ ...checkIn, contextTags: [], sleepHours: undefined }], friday)
+    const summary = getWeeklyInsights([{ ...checkIn, context: {}, sleepHours: undefined }], friday)
     const markup = renderToStaticMarkup(<WeeklyReport language="en" summary={summary} />)
     expect(markup).toContain('Zones you selected this week')
     expect(markup).not.toMatch(/Sleep you recorded|Context you recorded|weekly-reminder/)

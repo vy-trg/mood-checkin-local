@@ -16,20 +16,17 @@ export interface CheckInContext {
 
 export interface CheckIn {
   id: string
+  /** ISO 8601 UTC timestamp. */
+  createdAt: string
+  /** YYYY-MM-DD in the time zone the check-in was made in. */
+  localDate: string
+  timezone: string
   emotionId: string
-  /** ISO UTC for new entries, with Unix milliseconds supported for existing data. */
-  createdAt: string | number
-  selectedTerm?: { text: string; language: 'vi' | 'en' }
-  datasetVersion?: number
-  timezone?: string
-  context?: CheckInContext
-  localDate?: string
-  selectedZone?: EmotionZone
-  emotion?: { lexemeId: string }
-  zone?: EmotionZone
+  zone: EmotionZone
+  term: { text: string; language: 'vi' | 'en' }
+  context: CheckInContext
   sleepHours?: number
-  contextTags?: readonly string[]
-  note?: string
+  datasetVersion: number
 }
 
 export interface CheckInRepository {

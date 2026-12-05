@@ -2,9 +2,9 @@ import { IDBFactory } from 'fake-indexeddb'
 import { afterEach, expect, it, vi } from 'vitest'
 import { demoRecords } from '../data/demo-records'
 import { DemoSession } from '../features/demo/demo-session'
-import type { CheckIn } from '../types/checkin'
+import { makeCheckIn } from './fixtures'
 
-const checkIn: CheckIn = { id: 'same-id', emotionId: 'calm', createdAt: 1 }
+const checkIn = makeCheckIn({ id: 'same-id' })
 
 afterEach(() => vi.unstubAllGlobals())
 
