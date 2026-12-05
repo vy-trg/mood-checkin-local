@@ -68,6 +68,7 @@ export function CheckInFlow({ language, mode, service, onBusy, sourceNotes }: {
   const [saved, setSaved] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const contextPanel = useRef<HTMLDetailsElement>(null)
+  const groups = zone ? termsForZone(zone) : undefined
   const sleepInput = useRef<HTMLInputElement>(null)
   const saveLock = useRef(false)
   const step = saved ? 3 : selection ? 2 : zone ? 1 : 0
@@ -136,9 +137,15 @@ export function CheckInFlow({ language, mode, service, onBusy, sourceNotes }: {
           </h1>
           <p>{[copy.zoneIntro, copy.termIntro, copy.contextIntro][step]}</p>
           {!zone && <ZoneGrid copy={copy} choose={setZone} />}
-          {zone && !selection && (
+          {zone && !selection && groups && (
             <>
-              <TermPicker language={language} terms={termsForZone(zone)} choose={(term) => setSelection({ zone, term, language })} />
+              <TermPicker language={language} terms={groups.inZone} choose={(term) => setSelection({ zone, term, language })} />
+              {groups.unplaced.length > 0 && (
+                <>
+                  <h2>{copy.unplacedHeading}</h2>
+                  <TermPicker language={language} terms={groups.unplaced} choose={(term) => setSelection({ zone, term, language })} />
+                </>
+              )}
               {sourceNotes}
               <button className="quiet" type="button" onClick={() => setZone(undefined)}>{copy.back}</button>
             </>

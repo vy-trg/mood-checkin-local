@@ -25,7 +25,8 @@
   "termTitle": "Từ nào hợp với cảm xúc của bạn?",
   "termIntro": "Chọn từ diễn tả đúng nhất cảm giác của bạn.",
   "sources": "Nguồn dữ liệu và giới hạn",
-  "unrated": "Bạn có thể chọn các từ trong bộ mẫu ở bất kỳ vùng nào. Dữ liệu công bố phản ánh cách một nhóm người đánh giá từ ngữ. Bạn tự chọn vùng phù hợp với mình.",
+  "unrated": "Các từ được nhóm theo vùng. Từ chưa có vị trí, hoặc các nguồn xếp vào vùng khác nhau, nằm trong mục “Chưa chắc thuộc vùng nào”. Dữ liệu công bố phản ánh cách một nhóm người đánh giá từ ngữ. Bạn tự chọn vùng phù hợp với mình.",
+  "unplacedHeading": "Chưa chắc thuộc vùng nào",
   "disagreement": "Các nguồn xếp từ này vào vị trí khác nhau.",
   "inferred": "Vị trí dựa trên đánh giá từ tiếng Anh.",
   "contextTitle": "Bạn muốn ghi thêm bối cảnh?",
@@ -74,7 +75,7 @@
     "average": "Số giờ ngủ trung bình đã ghi",
     "common": "Số giờ ngủ được ghi nhiều nhất",
     "missing": "Lần ghi nhận chưa có số giờ ngủ",
-    "reminder": "Bạn đã ghi nhận cảm xúc khó chịu trong hai lần gần nhất. Nếu muốn, bạn có thể dành một chút thời gian để lắng nghe cảm xúc hiện tại hoặc trò chuyện với người bạn tin tưởng."
+    "reminder": "Bạn đã ghi nhận cảm xúc khó chịu trong ba ngày liên tiếp gần đây. Nếu muốn, bạn có thể dành một chút thời gian để lắng nghe cảm xúc hiện tại hoặc trò chuyện với người bạn tin tưởng."
   },
   "storage": {
     "title": "Dữ liệu của bạn được lưu ở đâu?",

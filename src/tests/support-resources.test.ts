@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { AUSTRALIAN_SUPPORT_RESOURCES, getCheckInReminder } from '../features/support/support-resources'
+import { AUSTRALIAN_SUPPORT_RESOURCES, shouldShowGentleReminder } from '../features/support/support-resources'
 import type { CheckIn } from '../types/checkin'
 
 describe('Australian support resources', () => {
   it('provides all contacts independently of any reminder', () => {
-    expect(getCheckInReminder([])).toBeNull()
+    expect(shouldShowGentleReminder([], '2026-12-05')).toBe(false)
     expect(AUSTRALIAN_SUPPORT_RESOURCES.map(({ name, phone }) => [name, phone])).toEqual([
       ['Triple Zero', '000'], ['Lifeline', '13 11 14'], ['Beyond Blue', '1300 22 4636'], ['13YARN', '13 92 76'],
     ])
@@ -13,33 +13,31 @@ describe('Australian support resources', () => {
   })
 })
 
-describe('getCheckInReminder', () => {
-  it('reflects only the two latest zones and leaves the input order untouched', () => {
-    const checkIns = Object.freeze([
-      Object.freeze({ createdAt: 3, selectedZone: 'tense-active' }),
-      Object.freeze({ createdAt: 1, selectedZone: 'bright-active' }),
-      Object.freeze({ createdAt: 2, zone: 'heavy-quiet' }),
-    ] as const)
-    expect(getCheckInReminder(checkIns)).toBe(
-      'You logged unpleasant feelings in your last two check-ins. If you’d like, take a moment to notice how you feel now or reach out to someone you trust.',
-    )
-    expect(checkIns.map(({ createdAt }) => createdAt)).toEqual([3, 1, 2])
+describe('shouldShowGentleReminder', () => {
+  const day = (localDate: string, selectedZone: CheckIn['selectedZone'] = 'heavy-quiet') =>
+    ({ localDate, selectedZone, createdAt: localDate }) as const
+
+  it('is false for two unpleasant check-ins on the same day', () => {
+    expect(shouldShowGentleReminder([day('2026-12-05'), day('2026-12-05', 'tense-active')], '2026-12-05')).toBe(false)
   })
 
-  it('requires two consecutive unpleasant check-ins', () => {
-    const first = { createdAt: 1, selectedZone: 'tense-active' } as const
-    const second = { createdAt: 2, selectedZone: 'heavy-quiet' } as const
-    expect(getCheckInReminder([first])).toBeNull()
-    expect(getCheckInReminder([first, { createdAt: 3 }, second])).toBeNull()
-    expect(getCheckInReminder([first, { createdAt: 3, selectedZone: 'bright-active' }, second])).toBeNull()
-    expect(getCheckInReminder([first, { createdAt: 2 }, { ...second, createdAt: 3 }])).toBeNull()
+  it('is true for three unpleasant days in a row ending today or yesterday', () => {
+    const run = [day('2026-12-03'), day('2026-12-04', 'tense-active'), day('2026-12-05')]
+    expect(shouldShowGentleReminder(run, '2026-12-05')).toBe(true)
+    expect(shouldShowGentleReminder(run, '2026-12-06')).toBe(true)
+    expect(shouldShowGentleReminder(run, '2026-12-07')).toBe(false)
   })
 
-  it('uses the selected zone over legacy data and ignores note text', () => {
-    const record: CheckIn = {
-      id: 'one', emotionId: 'sad', createdAt: 1, selectedZone: 'calm-quiet', zone: 'tense-active',
-      note: 'I felt upset.',
-    }
-    expect(getCheckInReminder([record, { createdAt: 2, selectedZone: 'heavy-quiet' }])).toBeNull()
+  it('is false when there is a gap day', () => {
+    expect(shouldShowGentleReminder([day('2026-12-02'), day('2026-12-04'), day('2026-12-05')], '2026-12-05')).toBe(false)
+  })
+
+  it('treats a pleasant-only day as breaking the run', () => {
+    const checkIns = [day('2026-12-03'), day('2026-12-04', 'bright-active'), day('2026-12-05')]
+    expect(shouldShowGentleReminder(checkIns, '2026-12-05')).toBe(false)
+  })
+
+  it('counts consecutive days across a month boundary', () => {
+    expect(shouldShowGentleReminder([day('2026-11-30'), day('2026-12-01'), day('2026-12-02')], '2026-12-02')).toBe(true)
   })
 })
