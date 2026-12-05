@@ -13,7 +13,7 @@
     "url": "https://zenodo.org/records/801610",
     "license": "CC BY 4.0",
     "attribution": "Credit KTLab (2017), DOI 10.5281/zenodo.801610, link to the license, and indicate modifications.",
-    "limitations": "Vietnamese word associations cover eight emotion categories. They do not provide valence and arousal ratings."
+    "limitations": "Vietnamese word associations cover eight emotion categories and are built on the NRC Emotion Lexicon (EmoLex). They do not provide valence and arousal ratings."
   },
   {
     "id": "wiktionary",
@@ -29,14 +29,6 @@
     "url": "https://saifmohammad.com/WebPages/nrc-vad.html",
     "license": "NRC terms permit non-commercial research or educational use. Commercial use requires a separate license.",
     "attribution": "Credit Saif M. Mohammad and the National Research Council Canada, and cite the publication for the version used.",
-    "limitations": "Word-level norms are based on English ratings. Translations are not independent Vietnamese ratings. This project bundles no NRC VAD rows or derived scores."
-  },
-  {
-    "id": "warriner",
-    "name": "Norms of Valence, Arousal, and Dominance for 13,915 English Lemmas",
-    "url": "https://doi.org/10.3758/s13428-012-0314-x",
-    "license": "A redistribution license for the supplementary ratings was not verified. Consult the rights holder before bundling the data.",
-    "attribution": "Credit Amy Beth Warriner, Victor Kuperman, and Marc Brysbaert (2013), Behavior Research Methods, DOI 10.3758/s13428-012-0314-x.",
-    "limitations": "The 1–9 norms describe ratings of English words and do not establish equivalent ratings for Vietnamese translations."
+    "limitations": "Word-level norms are based on English ratings. Translations are not independent Vietnamese ratings. This project bundles only zone labels derived from the lexicon, never its scores."
   }
 ]

@@ -1,82 +1,55 @@
-import type {
-  EmotionAxes,
-  EmotionPlacement,
-  EmotionRatings,
-  EmotionZone,
-} from '../types/emotion'
+import type { EmotionDataset, EmotionPlacement, WordListEntry } from '../types/emotion'
 
-const ZONE_THRESHOLD = 0.5
-const DISAGREEMENT_THRESHOLD = 0.20
+/** Scores this close to 0 are too near the midpoint to assign a side. */
+const BORDERLINE = 0.05
 
-function getZone({ valence, arousal }: EmotionAxes): EmotionZone {
-  const active = arousal >= ZONE_THRESHOLD
-  if (valence >= ZONE_THRESHOLD) return active ? 'bright-active' : 'calm-quiet'
-  return active ? 'tense-active' : 'heavy-quiet'
+interface Scores {
+  valence: number
+  arousal: number
 }
 
-function normalizeWarriner(score: number): number {
-  return Math.min(1, Math.max(0, (score - 1) / 8))
-}
-
-function hasFiniteAxes(axes: EmotionAxes | undefined): axes is EmotionAxes {
-  return axes !== undefined
-    && Number.isFinite(axes.valence)
-    && Number.isFinite(axes.arousal)
-}
-
-export function calculateEmotionPlacement({ nrc, warriner }: EmotionRatings): EmotionPlacement {
-  const normalizedNrc = hasFiniteAxes(nrc)
-    && nrc.valence >= 0 && nrc.valence <= 1
-    && nrc.arousal >= 0 && nrc.arousal <= 1
-    ? nrc
-    : undefined
-  const normalizedWarriner = hasFiniteAxes(warriner)
-    ? {
-        valence: normalizeWarriner(warriner.valence),
-        arousal: normalizeWarriner(warriner.arousal),
-      }
-    : undefined
-
-  if (normalizedNrc && normalizedWarriner) {
-    const coordinates = {
-      valence: (normalizedNrc.valence + normalizedWarriner.valence) / 2,
-      arousal: (normalizedNrc.arousal + normalizedWarriner.arousal) / 2,
-    }
-    const zoneMismatch = getZone(normalizedNrc) !== getZone(normalizedWarriner)
-    const largestDifference = Math.max(
-      Math.abs(normalizedNrc.valence - normalizedWarriner.valence),
-      Math.abs(normalizedNrc.arousal - normalizedWarriner.arousal),
-    )
-
-    return {
-      method: 'two-source-mean',
-      coordinates,
-      zone: getZone(coordinates),
-      zoneMismatch,
-      // Allow for rounding when subtraction lands just below the inclusive threshold.
-      disagreement: zoneMismatch || largestDifference >= DISAGREEMENT_THRESHOLD - Number.EPSILON,
-    }
+/** Parses the tab-separated NRC VAD file (header: term, valence, arousal, dominance; scale -1..1). */
+export function parseNrcVad(text: string): Map<string, Scores> {
+  const lexicon = new Map<string, Scores>()
+  for (const line of text.split(/\r?\n/).slice(1)) {
+    if (!line.trim()) continue
+    const [term, valence, arousal] = line.split('\t')
+    lexicon.set(term, { valence: Number(valence), arousal: Number(arousal) })
   }
-
-  if (normalizedNrc) {
-    return {
-      method: 'single-source',
-      source: 'nrc',
-      coordinates: { ...normalizedNrc },
-      zone: getZone(normalizedNrc),
-    }
-  }
-
-  if (normalizedWarriner) {
-    return {
-      method: 'single-source',
-      source: 'warriner',
-      coordinates: normalizedWarriner,
-      zone: getZone(normalizedWarriner),
-    }
-  }
-
-  return { method: 'unavailable' }
+  return lexicon
 }
 
-export { calculateEmotionPlacement as placeEmotion }
+export function placeFromNrc({ valence, arousal }: Scores): EmotionPlacement {
+  if (Math.abs(valence) < BORDERLINE || Math.abs(arousal) < BORDERLINE) {
+    return { method: 'unplaced', reason: 'borderline' }
+  }
+  const active = arousal >= 0
+  if (valence >= 0) return { method: 'nrc', zone: active ? 'bright-active' : 'calm-quiet' }
+  return { method: 'nrc', zone: active ? 'tense-active' : 'heavy-quiet' }
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toLocaleUpperCase() + text.slice(1)
+}
+
+/** Builds the bundled dataset. Only zone labels are kept; NRC scores are never written out. */
+export function buildEmotionDataset(
+  entries: readonly WordListEntry[],
+  lexicon: ReadonlyMap<string, Scores>,
+): EmotionDataset {
+  const missing = entries.filter(({ en }) => !lexicon.has(en)).map(({ en }) => en)
+  if (missing.length) throw new Error(`Missing from the NRC VAD lexicon: ${missing.join(', ')}`)
+
+  return {
+    schemaVersion: 2,
+    emotions: entries.map(({ id, en, vi, enSource, viSource, viUrl, inferredFromEnglish }) => ({
+      id,
+      labels: { en: capitalize(en), vi: capitalize(vi) },
+      enSource,
+      viSource,
+      ...(viUrl ? { viUrl } : {}),
+      placement: placeFromNrc(lexicon.get(en) as Scores),
+      inferredFromEnglish,
+    })),
+  }
+}

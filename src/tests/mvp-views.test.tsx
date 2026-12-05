@@ -9,7 +9,7 @@ import { WeeklyReport } from '../features/insights/WeeklyInsights'
 import { getWeeklyInsights } from '../features/insights/weekly-insights'
 import { SupportMenu } from '../features/support/SupportMenu'
 import type { CheckIn } from '../types/checkin'
-import { makeCheckIn } from './fixtures'
+import { makeCheckIn } from './fixtures/check-in'
 
 const monday = new Date(2026, 10, 30)
 const friday = new Date(2026, 11, 4, 12)
@@ -96,7 +96,7 @@ describe('support, about and demo UI', () => {
     expect(markup).toContain('IndexedDB')
     expect(markup).toContain('does not encrypt')
     expect(markup).toContain('Persistent storage is off.')
-    for (const detail of ['GoEmotions', 'Apache-2.0', 'VnEmoLex', 'CC BY 4.0', 'Wiktionary', 'CC BY-SA', 'no NRC VAD rows', 'Warriner']) {
+    for (const detail of ['GoEmotions', 'Apache-2.0', 'VnEmoLex', 'CC BY 4.0', 'Wiktionary', 'CC BY-SA', 'never its scores', 'Saif M. Mohammad at the National Research Council Canada']) {
       expect(markup).toContain(detail)
     }
     expect(renderToStaticMarkup(<StorageDetails language="vi" status="not-applicable" />))

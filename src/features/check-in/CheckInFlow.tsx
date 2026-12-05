@@ -44,8 +44,6 @@ export function TermPicker({ language, terms, choose }: {
           <strong>{term.labels[language]}</strong>
           <span lang={alternate}>{term.labels[alternate]}</span>
           {term.inferredFromEnglish && <small>{copy.inferred}</small>}
-          {term.placement.method === 'two-source-mean' && term.placement.disagreement
-            && <small>{copy.disagreement}</small>}
         </button>
       ))}
     </div>

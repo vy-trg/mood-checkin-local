@@ -1,39 +1,174 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "emotions": [
-    {
-      "id": "anxious",
-      "labels": {
-        "en": "Anxious",
-        "vi": "Lo lắng"
-      },
-      "ratings": {},
-      "placement": {
-        "method": "unavailable"
-      },
-      "inferredFromEnglish": false
-    },
     {
       "id": "excited",
       "labels": {
         "en": "Excited",
         "vi": "Hào hứng"
       },
-      "ratings": {},
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
       "placement": {
-        "method": "unavailable"
+        "method": "nrc",
+        "zone": "bright-active"
       },
       "inferredFromEnglish": false
     },
     {
-      "id": "sad",
+      "id": "joyful",
       "labels": {
-        "en": "Sad",
-        "vi": "Buồn"
+        "en": "Joyful",
+        "vi": "Vui mừng"
       },
-      "ratings": {},
+      "enSource": "goemotions",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/vui_mừng",
       "placement": {
-        "method": "unavailable"
+        "method": "nrc",
+        "zone": "bright-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "amused",
+      "labels": {
+        "en": "Amused",
+        "vi": "Thích thú"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "bright-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "proud",
+      "labels": {
+        "en": "Proud",
+        "vi": "Tự hào"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "bright-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "curious",
+      "labels": {
+        "en": "Curious",
+        "vi": "Tò mò"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "bright-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "admiring",
+      "labels": {
+        "en": "Admiring",
+        "vi": "Ngưỡng mộ"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "bright-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "loving",
+      "labels": {
+        "en": "Loving",
+        "vi": "Yêu thương"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "bright-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "surprised",
+      "labels": {
+        "en": "Surprised",
+        "vi": "Bất ngờ"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "bright-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "enthusiastic",
+      "labels": {
+        "en": "Enthusiastic",
+        "vi": "Hăng hái"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "bright-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "inspired",
+      "labels": {
+        "en": "Inspired",
+        "vi": "Có cảm hứng"
+      },
+      "enSource": "nrc-only",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/c%E1%BA%A3m_h%E1%BB%A9ng",
+      "placement": {
+        "method": "nrc",
+        "zone": "bright-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "relieved",
+      "labels": {
+        "en": "Relieved",
+        "vi": "Nhẹ nhõm"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "calm-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "caring",
+      "labels": {
+        "en": "Caring",
+        "vi": "Quan tâm"
+      },
+      "enSource": "goemotions",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/quan_tâm",
+      "placement": {
+        "method": "nrc",
+        "zone": "calm-quiet"
       },
       "inferredFromEnglish": false
     },
@@ -43,11 +178,556 @@
         "en": "Calm",
         "vi": "Bình tĩnh"
       },
-      "ratings": {},
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
       "placement": {
-        "method": "unavailable"
+        "method": "nrc",
+        "zone": "calm-quiet"
       },
       "inferredFromEnglish": false
+    },
+    {
+      "id": "peaceful",
+      "labels": {
+        "en": "Peaceful",
+        "vi": "Bình yên"
+      },
+      "enSource": "nrc-only",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/bình_yên",
+      "placement": {
+        "method": "nrc",
+        "zone": "calm-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "relaxed",
+      "labels": {
+        "en": "Relaxed",
+        "vi": "Thư giãn"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "calm-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "content",
+      "labels": {
+        "en": "Content",
+        "vi": "Hài lòng"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "calm-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "safe",
+      "labels": {
+        "en": "Safe",
+        "vi": "An tâm"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "calm-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "cosy",
+      "labels": {
+        "en": "Cosy",
+        "vi": "Ấm áp"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "calm-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "grateful",
+      "labels": {
+        "en": "Grateful",
+        "vi": "Biết ơn"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "calm-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "hopeful",
+      "labels": {
+        "en": "Hopeful",
+        "vi": "Hy vọng"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "calm-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "confident",
+      "labels": {
+        "en": "Confident",
+        "vi": "Tự tin"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "calm-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "satisfied",
+      "labels": {
+        "en": "Satisfied",
+        "vi": "Mãn nguyện"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "unplaced",
+        "reason": "borderline"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "anxious",
+      "labels": {
+        "en": "Anxious",
+        "vi": "Lo lắng"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "nervous",
+      "labels": {
+        "en": "Nervous",
+        "vi": "Hồi hộp"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "angry",
+      "labels": {
+        "en": "Angry",
+        "vi": "Tức giận"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "annoyed",
+      "labels": {
+        "en": "Annoyed",
+        "vi": "Bực mình"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "afraid",
+      "labels": {
+        "en": "Afraid",
+        "vi": "Sợ hãi"
+      },
+      "enSource": "goemotions",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/sợ_hãi",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "embarrassed",
+      "labels": {
+        "en": "Embarrassed",
+        "vi": "Xấu hổ"
+      },
+      "enSource": "goemotions",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/xấu_hổ",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "disgusted",
+      "labels": {
+        "en": "Disgusted",
+        "vi": "Ghê tởm"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "confused",
+      "labels": {
+        "en": "Confused",
+        "vi": "Bối rối"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "stressed",
+      "labels": {
+        "en": "Stressed",
+        "vi": "Căng thẳng"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "overwhelmed",
+      "labels": {
+        "en": "Overwhelmed",
+        "vi": "Quá tải"
+      },
+      "enSource": "nrc-only",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/quá_tải",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "frustrated",
+      "labels": {
+        "en": "Frustrated",
+        "vi": "Bực bội"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "jealous",
+      "labels": {
+        "en": "Jealous",
+        "vi": "Ghen tị"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "restless",
+      "labels": {
+        "en": "Restless",
+        "vi": "Bồn chồn"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": true
+    },
+    {
+      "id": "impatient",
+      "labels": {
+        "en": "Impatient",
+        "vi": "Sốt ruột"
+      },
+      "enSource": "nrc-only",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/sốt_ruột",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": true
+    },
+    {
+      "id": "guilty",
+      "labels": {
+        "en": "Guilty",
+        "vi": "Áy náy"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "tense-active"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "sad",
+      "labels": {
+        "en": "Sad",
+        "vi": "Buồn"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "disappointed",
+      "labels": {
+        "en": "Disappointed",
+        "vi": "Thất vọng"
+      },
+      "enSource": "goemotions",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/thất_vọng",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "mournful",
+      "labels": {
+        "en": "Mournful",
+        "vi": "Đau buồn"
+      },
+      "enSource": "goemotions",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/đau_buồn",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "remorseful",
+      "labels": {
+        "en": "Remorseful",
+        "vi": "Hối hận"
+      },
+      "enSource": "goemotions",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "lonely",
+      "labels": {
+        "en": "Lonely",
+        "vi": "Cô đơn"
+      },
+      "enSource": "nrc-only",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/cô_đơn",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "tired",
+      "labels": {
+        "en": "Tired",
+        "vi": "Mệt mỏi"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "bored",
+      "labels": {
+        "en": "Bored",
+        "vi": "Chán"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "empty",
+      "labels": {
+        "en": "Empty",
+        "vi": "Trống rỗng"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "discouraged",
+      "labels": {
+        "en": "Discouraged",
+        "vi": "Nản lòng"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "helpless",
+      "labels": {
+        "en": "Helpless",
+        "vi": "Bất lực"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "homesick",
+      "labels": {
+        "en": "Homesick",
+        "vi": "Nhớ nhà"
+      },
+      "enSource": "nrc-only",
+      "viSource": "vnemolex",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": false
+    },
+    {
+      "id": "unappreciated",
+      "labels": {
+        "en": "Unappreciated",
+        "vi": "Tủi thân"
+      },
+      "enSource": "nrc-only",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/tủi_thân",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": true
+    },
+    {
+      "id": "let-down",
+      "labels": {
+        "en": "Let down",
+        "vi": "Hụt hẫng"
+      },
+      "enSource": "nrc-only",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/hụt_hẫng",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": true
+    },
+    {
+      "id": "wistful",
+      "labels": {
+        "en": "Wistful",
+        "vi": "Bâng khuâng"
+      },
+      "enSource": "nrc-only",
+      "viSource": "wiktionary",
+      "viUrl": "https://en.wiktionary.org/wiki/bâng_khuâng",
+      "placement": {
+        "method": "nrc",
+        "zone": "heavy-quiet"
+      },
+      "inferredFromEnglish": true
     }
   ]
 }
