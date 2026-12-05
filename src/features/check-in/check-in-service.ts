@@ -33,23 +33,19 @@ export function validateDraft(
   timezone: string,
   id: string,
 ) {
-  const localDate = localDateIn(date, timezone)
   const { sleep, ...optionFields } = draft
   const context = Object.fromEntries(Object.entries(optionFields).filter(([, value]) => value))
-  const contextTags = Object.values(context)
 
   return validateCheckIn({
     id,
     createdAt: date.toISOString(),
-    localDate,
+    localDate: localDateIn(date, timezone),
     timezone,
-    datasetVersion: dataset.schemaVersion,
     emotionId: selection.term.id,
-    emotion: { lexemeId: selection.term.id },
-    selectedZone: selection.zone,
-    selectedTerm: { text: selection.term.labels[selection.language], language: selection.language },
-    context: contextTags.length ? context : undefined,
-    contextTags: contextTags.length ? contextTags : undefined,
+    zone: selection.zone,
+    term: { text: selection.term.labels[selection.language], language: selection.language },
+    context,
+    datasetVersion: dataset.schemaVersion,
     sleepHours: sleep?.trim() ? Number(sleep) : undefined,
   })
 }

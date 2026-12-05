@@ -1,9 +1,3 @@
-import type { CheckIn } from '../types/checkin'
-
-export function timestampInMilliseconds(value: CheckIn['createdAt']): number {
-  return typeof value === 'number' ? value : Date.parse(value)
-}
-
 export function localDateIn(date: Date, timezone: string): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',

@@ -14,8 +14,7 @@ describe('Australian support resources', () => {
 })
 
 describe('shouldShowGentleReminder', () => {
-  const day = (localDate: string, selectedZone: CheckIn['selectedZone'] = 'heavy-quiet') =>
-    ({ localDate, selectedZone, createdAt: localDate }) as const
+  const day = (localDate: string, zone: CheckIn['zone'] = 'heavy-quiet') => ({ localDate, zone })
 
   it('is false for two unpleasant check-ins on the same day', () => {
     expect(shouldShowGentleReminder([day('2026-12-05'), day('2026-12-05', 'tense-active')], '2026-12-05')).toBe(false)

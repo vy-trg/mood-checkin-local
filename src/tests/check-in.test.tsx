@@ -2,6 +2,7 @@ import { IDBFactory } from 'fake-indexeddb'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
+import { validateCheckIn } from '../domain/validation'
 import { CheckInService, dataset, termsForZone, validateDraft, zones } from '../features/check-in/check-in-service'
 import { TermPicker, ZoneGrid } from '../features/check-in/CheckInFlow'
 import { DemoSession } from '../features/demo/demo-session'
@@ -80,11 +81,21 @@ describe('check-in save', () => {
       localDate: '2026-12-05',
       timezone,
       datasetVersion: 1,
-      selectedZone: 'tense-active',
-      selectedTerm: { text: 'Lo lắng', language: 'vi' },
+      emotionId: 'anxious',
+      zone: 'tense-active',
+      term: { text: 'Lo lắng', language: 'vi' },
+      context: {},
     })
     expect(result.data?.sleepHours).toBeUndefined()
-    expect(result.data?.context).toBeUndefined()
+  })
+
+  it('rejects fields that are no longer part of a check-in', () => {
+    const result = validateDraft(selection, {}, date, timezone, 'one')
+    if (!result.success) throw result.error
+    for (const extra of [{ note: 'text' }, { selectedZone: 'calm-quiet' }, { contextTags: ['home'] }]) {
+      expect(validateCheckIn({ ...result.data, ...extra }).success).toBe(false)
+    }
+    expect(validateCheckIn({ ...result.data, createdAt: 1 }).success).toBe(false)
   })
 
   it.each(['-1', '24.1', 'not a number'])('rejects invalid sleep hours (%s)', (sleep) => {
@@ -97,10 +108,9 @@ describe('check-in save', () => {
       sleep, location: 'home', activity: 'rest', companion: 'alone',
     }, date, timezone, 'one')
     expect(result.data).toMatchObject({
-      selectedTerm: { text: 'Anxious', language: 'en' },
+      term: { text: 'Anxious', language: 'en' },
       sleepHours: Number(sleep),
       context: { location: 'home', activity: 'rest', companion: 'alone' },
-      contextTags: ['home', 'rest', 'alone'],
     })
     expect(validateDraft(selection, { location: 'Alone' }, date, timezone, 'one').success).toBe(false)
   })

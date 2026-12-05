@@ -1,19 +1,12 @@
 import { IDBDatabase, IDBFactory, IDBObjectStore, IDBVersionChangeEvent } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { IndexedDBRepository } from '../storage/indexed-db'
+import { IndexedDBRepository, upgradeSchema } from '../storage/indexed-db'
 import { MemoryRepository } from '../storage/memory-repository'
 import type { CheckIn } from '../types/checkin'
+import { makeCheckIn } from './fixtures'
 
 const dbName = 'mood-checkin-local'
-const checkIn = {
-  id: 'calm-1',
-  emotionId: 'calm',
-  createdAt: 1796256000000,
-  localDate: '2026-12-03',
-  selectedZone: 'calm-quiet',
-  emotion: { lexemeId: 'calm' },
-  contextTags: ['home'],
-} satisfies CheckIn
+const checkIn = makeCheckIn({ id: 'calm-1', localDate: '2026-12-03', context: { location: 'home' } })
 
 function resultOf<Result>(request: IDBRequest<Result>): Promise<Result> {
   return new Promise((resolve, reject) => {
@@ -32,11 +25,11 @@ describe.each([IndexedDBRepository, MemoryRepository])('%s contract', (Repositor
   it('reads empty storage, upserts records, orders by ID, and removes records', async () => {
     const repository = new Repository()
     await expect(repository.getAll()).resolves.toEqual([])
-    const earlierKey = { id: 'A', emotionId: 'sad', createdAt: checkIn.createdAt + 1 }
+    const earlierKey = makeCheckIn({ id: 'A', emotionId: 'sad', zone: 'heavy-quiet' })
     await Promise.all([repository.save(checkIn), repository.save(earlierKey)])
     await expect(repository.getAll()).resolves.toEqual([earlierKey, checkIn])
 
-    const updated = { ...checkIn, note: 'Updated' }
+    const updated = { ...checkIn, sleepHours: 7 }
     await repository.save(updated)
     await expect(repository.getAll()).resolves.toEqual([earlierKey, updated])
     await repository.remove('missing')
@@ -48,38 +41,82 @@ describe.each([IndexedDBRepository, MemoryRepository])('%s contract', (Repositor
     const input = structuredClone(checkIn)
     const repository = new Repository()
     const save = repository.save(input)
-    input.emotion.lexemeId = 'changed'
-    input.contextTags.push('changed')
+    input.term.text = 'changed'
+    input.context.location = 'outside'
     await save
 
     const firstRead = await repository.getAll()
     expect(firstRead).toEqual([checkIn])
-    firstRead[0].note = 'changed again'
+    firstRead[0].term.text = 'changed again'
     await expect(repository.getAll()).resolves.toEqual([checkIn])
   })
 })
 
 describe('IndexedDBRepository', () => {
-  it('opens lazily, reuses the connection, and creates the v1 schema', async () => {
+  it('opens lazily, reuses the connection, and creates the v2 schema', async () => {
     const open = vi.spyOn(indexedDB, 'open')
     const repository = new IndexedDBRepository()
     expect(open).not.toHaveBeenCalled()
     await Promise.all([repository.save(checkIn), repository.getAll()])
-    expect(open).toHaveBeenCalledExactlyOnceWith(dbName, 1)
+    expect(open).toHaveBeenCalledExactlyOnceWith(dbName, 2)
 
     const db = await resultOf(indexedDB.open(dbName))
     try {
-      expect(db.version).toBe(1)
+      expect(db.version).toBe(2)
       expect(Array.from(db.objectStoreNames)).toEqual(['checkins', 'settings'])
       const transaction = db.transaction(['checkins', 'settings'])
       const checkIns = transaction.objectStore('checkins')
       expect(checkIns.keyPath).toBe('id')
       expect(transaction.objectStore('settings').keyPath).toBe('key')
-      expect(Array.from(checkIns.indexNames)).toEqual(['createdAt', 'emotion.lexemeId', 'localDate', 'selectedZone'])
+      expect(Array.from(checkIns.indexNames)).toEqual(['createdAt', 'emotionId', 'localDate', 'zone'])
       for (const keyPath of checkIns.indexNames) {
         expect(checkIns.index(keyPath)).toMatchObject({ unique: false, keyPath })
       }
-      await expect(resultOf(checkIns.index('emotion.lexemeId').get('calm'))).resolves.toEqual(checkIn)
+      await expect(resultOf(checkIns.index('emotionId').get('calm'))).resolves.toEqual(checkIn)
+    } finally {
+      db.close()
+    }
+  })
+
+  it('drops the v1 check-in store on upgrade and keeps settings', async () => {
+    const v1 = indexedDB.open(dbName, 1)
+    v1.onupgradeneeded = () => {
+      const db = v1.result
+      db.createObjectStore('checkins', { keyPath: 'id' }).createIndex('selectedZone', 'selectedZone')
+      db.createObjectStore('settings', { keyPath: 'key' }).put({ key: 'language', value: 'vi' })
+      v1.transaction?.objectStore('checkins').put({ id: 'old', createdAt: 1, selectedZone: 'calm-quiet' })
+    }
+    ;(await resultOf(v1)).close()
+
+    await expect(new IndexedDBRepository().getAll()).resolves.toEqual([])
+    const db = await resultOf(indexedDB.open(dbName))
+    try {
+      const transaction = db.transaction(['checkins', 'settings'])
+      expect(Array.from(transaction.objectStore('checkins').indexNames))
+        .toEqual(['createdAt', 'emotionId', 'localDate', 'zone'])
+      await expect(resultOf(transaction.objectStore('settings').get('language')))
+        .resolves.toEqual({ key: 'language', value: 'vi' })
+    } finally {
+      db.close()
+    }
+  })
+
+  it('keeps v2 check-ins through a later upgrade', async () => {
+    const repository = new IndexedDBRepository()
+    await repository.save(checkIn)
+
+    const v3 = indexedDB.open(dbName, 3)
+    const oldVersions: number[] = []
+    v3.onupgradeneeded = (event) => {
+      oldVersions.push(event.oldVersion)
+      upgradeSchema(v3.result, event.oldVersion)
+    }
+    const db = await resultOf(v3)
+    try {
+      expect(oldVersions).toEqual([2])
+      const checkIns = db.transaction('checkins').objectStore('checkins')
+      expect(Array.from(checkIns.indexNames)).toEqual(['createdAt', 'emotionId', 'localDate', 'zone'])
+      await expect(resultOf(checkIns.getAll())).resolves.toEqual([checkIn])
     } finally {
       db.close()
     }
@@ -94,7 +131,7 @@ describe('IndexedDBRepository', () => {
     const repository = new IndexedDBRepository()
     await repository.save(checkIn)
     const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementationOnce(function (this: IDBObjectStore) {
-      return this.add({ ...checkIn, note: 'Duplicate' })
+      return this.add({ ...checkIn, sleepHours: 1 })
     })
     await expect(repository.save(checkIn)).rejects.toMatchObject({ name: 'ConstraintError' })
     put.mockRestore()
@@ -140,7 +177,7 @@ describe('IndexedDBRepository', () => {
   })
 
   it('surfaces an asynchronous open error and retries after it is resolved', async () => {
-    const newerDatabase = await resultOf(indexedDB.open(dbName, 2))
+    const newerDatabase = await resultOf(indexedDB.open(dbName, 3))
     newerDatabase.close()
     const repository = new IndexedDBRepository()
     await expect(repository.getAll()).rejects.toMatchObject({ name: 'VersionError' })
@@ -183,10 +220,10 @@ describe('MemoryRepository', () => {
     const second = new MemoryRepository()
     await first.save(checkIn)
     await expect(second.getAll()).resolves.toEqual([])
-    await second.save({ ...checkIn, note: 'Other demo' })
+    await second.save({ ...checkIn, sleepHours: 6 })
     first.clear()
     await expect(first.getAll()).resolves.toEqual([])
-    await expect(second.getAll()).resolves.toEqual([{ ...checkIn, note: 'Other demo' }])
+    await expect(second.getAll()).resolves.toEqual([{ ...checkIn, sleepHours: 6 }])
     expect(storageAccess).not.toHaveBeenCalled()
   })
 })

@@ -22,7 +22,7 @@ export function WeeklyReport({ language, summary }: { language: Language; summar
   const { patterns, window, hasReminder } = summary
   const number = new Intl.NumberFormat(language, { maximumFractionDigits: 1 })
   const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium' })
-  const contextNames: Readonly<Record<string, string>> = { ...copy.options, ...text.legacyContext }
+  const contextNames: Readonly<Record<string, string>> = copy.options
   const range = date.formatRange(window.startInclusive, window.endExclusive - 1)
 
   return (
@@ -45,10 +45,10 @@ export function WeeklyReport({ language, summary }: { language: Language; summar
             value, label: dataset.emotions.find(({ id }) => id === value)?.labels[language] ?? value,
             count,
           }))} />
-          {patterns.contextTagCounts.length > 0 && (
+          {patterns.contextCounts.length > 0 && (
             <>
               <h2>{text.context}</h2>
-              <CountList number={number} items={patterns.contextTagCounts.map(({ value, count }) => ({
+              <CountList number={number} items={patterns.contextCounts.map(({ value, count }) => ({
                 value, label: Object.hasOwn(contextNames, value) ? contextNames[value] : value, count,
               }))} />
             </>
@@ -58,7 +58,6 @@ export function WeeklyReport({ language, summary }: { language: Language; summar
               <h2>{text.sleep}</h2>
               <dl className="sleep-summary">
                 <dt>{text.average}</dt><dd>{number.format(patterns.sleepSummary.averageHours)}</dd>
-                <dt>{text.common}</dt><dd>{new Intl.ListFormat(language).format(patterns.sleepSummary.mostCommonHours.map((hours) => number.format(hours)))}</dd>
                 <dt>{text.missing}</dt><dd>{number.format(patterns.sleepSummary.missingCount)}</dd>
               </dl>
             </>
