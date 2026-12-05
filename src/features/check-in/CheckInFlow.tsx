@@ -43,7 +43,8 @@ export function TermPicker({ language, terms, choose }: {
         <button className="term" key={term.id} type="button" onClick={() => choose(term)}>
           <strong>{term.labels[language]}</strong>
           <span lang={alternate}>{term.labels[alternate]}</span>
-          {term.inferredFromEnglish && <small>{copy.inferred}</small>}
+          {term.inferredFromEnglish
+            && <small>{copy.inferred.replace('{en}', term.labels.en.toLowerCase())}</small>}
         </button>
       ))}
     </div>
