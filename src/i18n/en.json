@@ -27,7 +27,7 @@
   "sources": "Sources and limitations",
   "unrated": "Words are grouped by zone using English ratings from the NRC VAD Lexicon. Words rated close to neutral are listed under “Not sure which zone”. Published ratings describe how groups rated words, and your zone is yours to choose.",
   "unplacedHeading": "Not sure which zone",
-  "inferred": "Placement comes from English-language ratings.",
+  "inferred": "No exact English equivalent. Placed using “{en}”.",
   "contextTitle": "Add a little context?",
   "contextIntro": "Save now, or add anything you’d like to remember.",
   "openContext": "Add context (optional)",

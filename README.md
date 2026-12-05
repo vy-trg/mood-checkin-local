@@ -38,7 +38,7 @@ Raw NRC VAD files and restricted derivatives are excluded from GitHub and the ap
 
 ## Local development
 
-Use Node.js 24 and npm. From the project directory, install dependencies and start Vite. Open the local URL printed in the terminal.
+Use Node.js 22 or newer (CI uses the version in `.nvmrc`) and npm. From the project directory, install dependencies and start Vite. Open the local URL printed in the terminal.
 
 ```sh
 npm ci
@@ -58,3 +58,23 @@ Build for production and preview the static output in `dist/`:
 npm run build
 npm run preview
 ```
+
+## Continuous integration
+
+GitHub Actions runs on every pull request and on pushes to `main`:
+
+- `CI` (`.github/workflows/ci.yml`): `npm ci`, `npm run lint`, `npm test`, `npm run build` on the Node version in `.nvmrc`.
+- `gitleaks` (`.github/workflows/gitleaks.yml`): scans the full git history for committed secrets.
+
+`npm run build:words` is not part of CI because it needs the local, git-ignored NRC VAD file in `data-raw/`.
+
+## Secret scanning before commit
+
+Install [pre-commit](https://pre-commit.com) and [gitleaks](https://github.com/gitleaks/gitleaks), then enable the hook once per clone:
+
+```sh
+brew install pre-commit gitleaks
+pre-commit install
+```
+
+The hook scans staged changes and blocks a commit that contains a secret.

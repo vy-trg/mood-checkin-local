@@ -53,6 +53,17 @@ describe('bilingual check-in presentation', () => {
     expect(unplaced.map(({ id }) => id)).toEqual(['borderline'])
   })
 
+  it('names the lowercase English word used to place an inferred term', () => {
+    const letDown = dataset.emotions.find(({ id }) => id === 'let-down')!
+    expect(letDown.inferredFromEnglish).toBe(true)
+    expect(renderToStaticMarkup(<TermPicker language="en" terms={[letDown]} choose={() => {}} />))
+      .toContain('No exact English equivalent. Placed using “let down”.')
+    expect(renderToStaticMarkup(<TermPicker language="vi" terms={[letDown]} choose={() => {}} />))
+      .toContain('Tiếng Anh không có từ tương đương. Vị trí dựa trên từ “let down”.')
+    expect(renderToStaticMarkup(<TermPicker language="en" terms={[term]} choose={() => {}} />))
+      .not.toContain('No exact English equivalent')
+  })
+
   it('places every bundled word in exactly one group', () => {
     const total = zones.reduce((sum, zone) => sum + termsForZone(zone).inZone.length, 0)
     expect(total + termsForZone('calm-quiet').unplaced.length).toBe(dataset.emotions.length)
