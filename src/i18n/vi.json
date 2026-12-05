@@ -25,7 +25,7 @@
   "termTitle": "Từ nào hợp với cảm xúc của bạn?",
   "termIntro": "Chọn từ diễn tả đúng nhất cảm giác của bạn.",
   "sources": "Nguồn dữ liệu và giới hạn",
-  "unrated": "Bạn có thể chọn các từ trong bộ mẫu ở bất kỳ vùng nào. Dữ liệu công bố phản ánh cách một nhóm người đánh giá từ ngữ. Bạn tự chọn vùng phù hợp với mình.",
+  "unrated": "Các từ được nhóm theo vùng. Từ chưa có vị trí, hoặc các nguồn xếp vào vùng khác nhau, nằm trong mục “Chưa chắc thuộc vùng nào”. Dữ liệu công bố phản ánh cách một nhóm người đánh giá từ ngữ. Bạn tự chọn vùng phù hợp với mình.",
   "unplacedHeading": "Chưa chắc thuộc vùng nào",
   "disagreement": "Các nguồn xếp từ này vào vị trí khác nhau.",
   "inferred": "Vị trí dựa trên đánh giá từ tiếng Anh.",

@@ -1,7 +1,6 @@
-import { getLocalWeek, timestampInMilliseconds } from '../../domain/checkin-time'
+import { getLocalWeek, localDateIn, timestampInMilliseconds } from '../../domain/checkin-time'
 import { calculateWeeklyPatterns } from '../../domain/insights'
 import type { CheckIn } from '../../types/checkin'
-import { localDateIn } from '../check-in/check-in-service'
 import { shouldShowGentleReminder } from '../support/support-resources'
 
 export function getWeeklyInsights(checkIns: readonly CheckIn[], now: Date) {

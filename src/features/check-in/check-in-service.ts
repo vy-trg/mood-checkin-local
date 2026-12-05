@@ -1,4 +1,5 @@
 import data from '../../data/emotions.json'
+import { localDateIn } from '../../domain/checkin-time'
 import { EmotionDatasetSchema, validateCheckIn } from '../../domain/validation'
 import type { Language } from '../../i18n/messages'
 import { requestPersistence } from '../../storage/persistence'
@@ -23,15 +24,6 @@ export function termsForZone(
       && term.placement.method !== 'unavailable' && term.placement.zone === zone),
     unplaced: terms.filter(isUnplaced),
   }
-}
-
-export function localDateIn(date: Date, timezone: string): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(date)
-  return ['year', 'month', 'day']
-    .map((part) => parts.find(({ type }) => type === part)?.value)
-    .join('-')
 }
 
 export function validateDraft(
