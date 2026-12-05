@@ -19,6 +19,11 @@ export function SourceNotes({ language }: { language: Language }) {
           </li>
         ))}
       </ul>
+      <p lang="en">
+        This application makes use of the{' '}
+        <a href="https://saifmohammad.com/WebPages/nrc-vad.html">NRC Valence, Arousal, and Dominance Lexicon</a>,
+        created by Saif M. Mohammad at the National Research Council Canada.
+      </p>
     </details>
   )
 }

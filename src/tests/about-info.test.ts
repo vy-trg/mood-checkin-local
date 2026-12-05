@@ -10,7 +10,7 @@ it('surfaces bundled attribution, licenses and limitations along with local stor
   expect(about.sources).toEqual(sources)
   expect(about.sources.find(({ id }) => id === 'nrc-vad')).toMatchObject({
     license: expect.stringContaining('non-commercial'),
-    limitations: expect.stringContaining('no NRC VAD rows or derived scores'),
+    limitations: expect.stringContaining('never its scores'),
   })
   expect(about.storage.personal).toContain('IndexedDB')
   expect(about.storage.personal).toContain('does not encrypt')

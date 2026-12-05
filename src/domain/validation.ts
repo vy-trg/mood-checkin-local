@@ -2,31 +2,9 @@ import { z } from 'zod'
 import { APP_MODES } from '../types/app-mode'
 import { CONTEXT_OPTIONS } from '../types/checkin'
 import type { CheckIn } from '../types/checkin'
-import type { Emotion, EmotionDataset, EmotionRatings } from '../types/emotion'
-import { calculateEmotionPlacement } from './emotion-placement'
+import type { EmotionDataset } from '../types/emotion'
 
 const nonEmptyText = z.string().trim().min(1)
-const normalizedScore = z.number().min(0).max(1)
-
-export const emotionRatingsSchema = z.object({
-  nrc: z.object({
-    valence: normalizedScore,
-    arousal: normalizedScore,
-  }).optional(),
-  warriner: z.object({
-    valence: z.number(),
-    arousal: z.number(),
-  }).optional(),
-}) satisfies z.ZodType<EmotionRatings>
-
-export const emotionSchema = z.object({
-  id: nonEmptyText,
-  labels: z.object({
-    en: nonEmptyText,
-    vi: nonEmptyText,
-  }),
-  ratings: emotionRatingsSchema,
-}) satisfies z.ZodType<Emotion>
 
 const emotionZoneSchema = z.enum(['tense-active', 'bright-active', 'heavy-quiet', 'calm-quiet'])
 
@@ -53,7 +31,7 @@ export const checkInSchema = z.strictObject({
 export const appModeSchema = z.enum(APP_MODES)
 
 export const SourceReferenceSchema = z.strictObject({
-  id: z.enum(['goemotions', 'vnemolex', 'wiktionary', 'nrc-vad', 'warriner']),
+  id: z.enum(['goemotions', 'vnemolex', 'wiktionary', 'nrc-vad']),
   name: nonEmptyText,
   url: z.url({ protocol: /^https$/ }),
   license: nonEmptyText,
@@ -61,29 +39,19 @@ export const SourceReferenceSchema = z.strictObject({
   limitations: nonEmptyText,
 })
 
-const placedFields = {
-  coordinates: z.strictObject({ valence: normalizedScore, arousal: normalizedScore }),
-  zone: emotionZoneSchema,
-}
-
 const placementSchema = z.discriminatedUnion('method', [
-  z.strictObject({ method: z.literal('unavailable') }),
-  z.strictObject({
-    method: z.literal('single-source'),
-    source: z.enum(['nrc', 'warriner']),
-    ...placedFields,
-  }),
-  z.strictObject({
-    method: z.literal('two-source-mean'),
-    disagreement: z.boolean(),
-    zoneMismatch: z.boolean(),
-    ...placedFields,
-  }),
+  z.strictObject({ method: z.literal('nrc'), zone: emotionZoneSchema }),
+  z.strictObject({ method: z.literal('unplaced'), reason: z.literal('borderline') }),
 ])
 
 export const EmotionDatasetSchema = z.strictObject({
-  schemaVersion: z.literal(1),
-  emotions: z.array(emotionSchema.extend({
+  schemaVersion: z.literal(2),
+  emotions: z.array(z.strictObject({
+    id: nonEmptyText,
+    labels: z.strictObject({ en: nonEmptyText, vi: nonEmptyText }),
+    enSource: z.enum(['goemotions', 'nrc-only']),
+    viSource: z.enum(['vnemolex', 'wiktionary']),
+    viUrl: z.url({ protocol: /^https$/ }).optional(),
     placement: placementSchema,
     inferredFromEnglish: z.boolean(),
   })),
@@ -94,26 +62,6 @@ export const EmotionDatasetSchema = z.strictObject({
       ctx.addIssue({ code: 'custom', path: ['emotions', index, 'id'], message: 'Emotion IDs must be unique.' })
     }
     ids.add(emotion.id)
-    const expected = calculateEmotionPlacement(emotion.ratings)
-    const actual = emotion.placement
-    const matches = expected.method === actual.method
-      && (expected.method === 'unavailable' || (
-        actual.method !== 'unavailable'
-        && expected.zone === actual.zone
-        && expected.coordinates.valence === actual.coordinates.valence
-        && expected.coordinates.arousal === actual.coordinates.arousal
-        && (expected.method === 'single-source'
-          ? actual.method === 'single-source' && expected.source === actual.source
-          : actual.method === 'two-source-mean'
-            && expected.disagreement === actual.disagreement
-            && expected.zoneMismatch === actual.zoneMismatch)
-      ))
-    if (!matches) {
-      ctx.addIssue({ code: 'custom', path: ['emotions', index, 'placement'], message: 'Placement must match the source ratings.' })
-    }
-    if (expected.method === 'unavailable' && emotion.inferredFromEnglish) {
-      ctx.addIssue({ code: 'custom', path: ['emotions', index, 'inferredFromEnglish'], message: 'An inferred placement requires source ratings.' })
-    }
   }
 }) satisfies z.ZodType<EmotionDataset>
 

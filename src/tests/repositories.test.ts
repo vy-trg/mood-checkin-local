@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { IndexedDBRepository, upgradeSchema } from '../storage/indexed-db'
 import { MemoryRepository } from '../storage/memory-repository'
 import type { CheckIn } from '../types/checkin'
-import { makeCheckIn } from './fixtures'
+import { makeCheckIn } from './fixtures/check-in'
 
 const dbName = 'mood-checkin-local'
 const checkIn = makeCheckIn({ id: 'calm-1', localDate: '2026-12-03', context: { location: 'home' } })

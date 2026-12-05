@@ -33,7 +33,6 @@ The app bundles a small bilingual sample and source metadata. Published word rat
 | [VnEmoLex](https://zenodo.org/records/801610) | CC BY 4.0. KTLab’s lexicon covers eight Vietnamese emotion categories and does not rate valence or arousal. |
 | [Wiktionary](https://en.wiktionary.org/wiki/Wiktionary:Copyrights) | CC BY-SA 4.0 for standard entry text, subject to entry-specific notices. Contributors document word senses and translations, which can vary by context. |
 | [NRC VAD](https://saifmohammad.com/WebPages/nrc-vad.html) | NRC permits non-commercial research or educational use. Commercial use requires a separate license. The norms are based on English ratings. |
-| [Warriner et al.](https://doi.org/10.3758/s13428-012-0314-x) | Published 1–9 norms for English words. The project has not verified permission to redistribute the supplementary ratings and does not bundle them. |
 
 Raw NRC VAD files and restricted derivatives are excluded from GitHub and the app bundle to avoid unauthorized redistribution. The [source metadata](src/data/sources.json) records attribution and licensing details.
 

@@ -12,7 +12,7 @@ export const demoRecords: CheckIn[] = [
     term: { text: 'Anxious', language: 'en' },
     context: { location: 'work-school' },
     sleepHours: 5.5,
-    datasetVersion: 1,
+    datasetVersion: 2,
   },
   {
     id: 'demo-2',
@@ -23,7 +23,7 @@ export const demoRecords: CheckIn[] = [
     zone: 'bright-active',
     term: { text: 'Excited', language: 'en' },
     context: { companion: 'friends', activity: 'socializing' },
-    datasetVersion: 1,
+    datasetVersion: 2,
   },
   {
     id: 'demo-3',
@@ -34,7 +34,7 @@ export const demoRecords: CheckIn[] = [
     zone: 'heavy-quiet',
     term: { text: 'Sad', language: 'en' },
     context: {},
-    datasetVersion: 1,
+    datasetVersion: 2,
   },
   {
     id: 'demo-4',
@@ -46,6 +46,6 @@ export const demoRecords: CheckIn[] = [
     term: { text: 'Calm', language: 'en' },
     context: { location: 'home' },
     sleepHours: 8,
-    datasetVersion: 1,
+    datasetVersion: 2,
   },
 ]

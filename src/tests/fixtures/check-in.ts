@@ -1,4 +1,4 @@
-import type { CheckIn } from '../types/checkin'
+import type { CheckIn } from '../../types/checkin'
 
 export function makeCheckIn(fields: Partial<CheckIn> = {}): CheckIn {
   return {

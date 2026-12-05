@@ -17,12 +17,9 @@ export function termsForZone(
   zone: EmotionZone,
   terms: readonly Term[] = dataset.emotions,
 ): { inZone: Term[]; unplaced: Term[] } {
-  const isUnplaced = ({ placement }: Term) => placement.method === 'unavailable'
-    || (placement.method === 'two-source-mean' && placement.zoneMismatch)
   return {
-    inZone: terms.filter((term) => !isUnplaced(term)
-      && term.placement.method !== 'unavailable' && term.placement.zone === zone),
-    unplaced: terms.filter(isUnplaced),
+    inZone: terms.filter(({ placement }) => placement.method === 'nrc' && placement.zone === zone),
+    unplaced: terms.filter(({ placement }) => placement.method === 'unplaced'),
   }
 }
 

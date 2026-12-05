@@ -2,7 +2,7 @@ import { IDBFactory } from 'fake-indexeddb'
 import { afterEach, expect, it, vi } from 'vitest'
 import { demoRecords } from '../data/demo-records'
 import { DemoSession } from '../features/demo/demo-session'
-import { makeCheckIn } from './fixtures'
+import { makeCheckIn } from './fixtures/check-in'
 
 const checkIn = makeCheckIn({ id: 'same-id' })
 

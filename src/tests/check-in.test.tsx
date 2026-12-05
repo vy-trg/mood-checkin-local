@@ -9,7 +9,7 @@ import { DemoSession } from '../features/demo/demo-session'
 import { messages } from '../i18n/messages'
 import { IndexedDBRepository } from '../storage/indexed-db'
 
-const term = dataset.emotions[0]
+const term = dataset.emotions.find(({ id }) => id === 'anxious')!
 const date = new Date('2026-12-04T15:30:00.000Z')
 const timezone = 'Australia/Brisbane'
 const selection = { zone: 'tense-active', term, language: 'vi' } as const
@@ -41,34 +41,21 @@ describe('bilingual check-in presentation', () => {
   })
 
   it('lists only words placed in the chosen zone, with unsure words separate', () => {
-    const placed = (id: string, zone: 'bright-active' | 'heavy-quiet', zoneMismatch = false) => ({
-      ...term, id,
-      placement: {
-        method: 'two-source-mean', coordinates: { valence: 0.5, arousal: 0.5 },
-        zone, disagreement: zoneMismatch, zoneMismatch,
-      },
-    } as const)
+    const placed = (id: string, zone: 'bright-active' | 'heavy-quiet') =>
+      ({ ...term, id, placement: { method: 'nrc', zone } } as const)
     const terms = [
       placed('bright', 'bright-active'),
       placed('heavy', 'heavy-quiet'),
-      placed('mismatch', 'heavy-quiet', true),
-      { ...term, id: 'none', placement: { method: 'unavailable' } } as const,
+      { ...term, id: 'borderline', placement: { method: 'unplaced', reason: 'borderline' } } as const,
     ]
     const { inZone, unplaced } = termsForZone('heavy-quiet', terms)
     expect(inZone.map(({ id }) => id)).toEqual(['heavy'])
-    expect(unplaced.map(({ id }) => id)).toEqual(['mismatch', 'none'])
+    expect(unplaced.map(({ id }) => id)).toEqual(['borderline'])
   })
 
-  it('makes a disagreement visible on a term with conflicting source placements', () => {
-    const flagged = {
-      ...term,
-      placement: {
-        method: 'two-source-mean', coordinates: { valence: 0.5, arousal: 0.5 },
-        zone: 'bright-active', disagreement: true, zoneMismatch: true,
-      },
-    } as const
-    expect(renderToStaticMarkup(<TermPicker language="en" terms={[flagged]} choose={() => {}} />))
-      .toContain(messages.en.disagreement)
+  it('places every bundled word in exactly one group', () => {
+    const total = zones.reduce((sum, zone) => sum + termsForZone(zone).inZone.length, 0)
+    expect(total + termsForZone('calm-quiet').unplaced.length).toBe(dataset.emotions.length)
   })
 })
 
@@ -80,7 +67,7 @@ describe('check-in save', () => {
       createdAt: '2026-12-04T15:30:00.000Z',
       localDate: '2026-12-05',
       timezone,
-      datasetVersion: 1,
+      datasetVersion: 2,
       emotionId: 'anxious',
       zone: 'tense-active',
       term: { text: 'Lo lắng', language: 'vi' },

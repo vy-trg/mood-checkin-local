@@ -1,0 +1,6 @@
+term	valence	arousal	dominance
+glimmerish	0.600	0.400	0.100
+brooky	0.300	-0.500	0.000
+snarlish	-0.700	0.800	0.200
+droopy fog	-0.400	-0.600	-0.300
+meh-ish	0.030	0.500	0.000

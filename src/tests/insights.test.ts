@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { calculateWeeklyPatterns } from '../domain/insights'
 import type { CheckIn } from '../types/checkin'
-import { makeCheckIn } from './fixtures'
+import { makeCheckIn } from './fixtures/check-in'
 
 const weekStart = Date.parse('2026-11-30T00:00:00+10:00')
 const weekEnd = Date.parse('2026-12-07T00:00:00+10:00')
