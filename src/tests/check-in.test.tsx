@@ -29,13 +29,33 @@ describe('bilingual check-in presentation', () => {
       const zoneMarkup = renderToStaticMarkup(<ZoneGrid copy={messages[language]} choose={() => {}} />)
       for (const zone of zones) {
         expect(zoneMarkup).toContain(messages[language].zones[zone].name)
-        expect(termsForZone(zone)).toHaveLength(dataset.emotions.length)
+        const { inZone, unplaced } = termsForZone(zone)
+        expect(inZone.length + unplaced.length).toBeLessThanOrEqual(dataset.emotions.length)
       }
 
       const terms = renderToStaticMarkup(<TermPicker language={language} terms={[term]} choose={() => {}} />)
       expect(terms).toContain('<strong>' + term.labels[language] + '</strong>')
       expect(terms).toContain(language === 'vi' ? 'lang="en">Anxious' : 'lang="vi">Lo lắng')
     }
+  })
+
+  it('lists only words placed in the chosen zone, with unsure words separate', () => {
+    const placed = (id: string, zone: 'bright-active' | 'heavy-quiet', zoneMismatch = false) => ({
+      ...term, id,
+      placement: {
+        method: 'two-source-mean', coordinates: { valence: 0.5, arousal: 0.5 },
+        zone, disagreement: zoneMismatch, zoneMismatch,
+      },
+    } as const)
+    const terms = [
+      placed('bright', 'bright-active'),
+      placed('heavy', 'heavy-quiet'),
+      placed('mismatch', 'heavy-quiet', true),
+      { ...term, id: 'none', placement: { method: 'unavailable' } } as const,
+    ]
+    const { inZone, unplaced } = termsForZone('heavy-quiet', terms)
+    expect(inZone.map(({ id }) => id)).toEqual(['heavy'])
+    expect(unplaced.map(({ id }) => id)).toEqual(['mismatch', 'none'])
   })
 
   it('makes a disagreement visible on a term with conflicting source placements', () => {

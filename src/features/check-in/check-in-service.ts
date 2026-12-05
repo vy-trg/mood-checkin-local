@@ -12,11 +12,26 @@ export const zones = ['tense-active', 'bright-active', 'heavy-quiet', 'calm-quie
 type Term = EmotionDataset['emotions'][number]
 export type ContextDraft = Partial<Record<ContextField, string>> & { sleep?: string }
 
-export function termsForZone(zone: EmotionZone, terms: readonly Term[] = dataset.emotions): Term[] {
-  return [...terms].sort((first, second) =>
-    Number(second.placement.method !== 'unavailable' && second.placement.zone === zone)
-    - Number(first.placement.method !== 'unavailable' && first.placement.zone === zone),
-  )
+export function termsForZone(
+  zone: EmotionZone,
+  terms: readonly Term[] = dataset.emotions,
+): { inZone: Term[]; unplaced: Term[] } {
+  const isUnplaced = ({ placement }: Term) => placement.method === 'unavailable'
+    || (placement.method === 'two-source-mean' && placement.zoneMismatch)
+  return {
+    inZone: terms.filter((term) => !isUnplaced(term)
+      && term.placement.method !== 'unavailable' && term.placement.zone === zone),
+    unplaced: terms.filter(isUnplaced),
+  }
+}
+
+export function localDateIn(date: Date, timezone: string): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(date)
+  return ['year', 'month', 'day']
+    .map((part) => parts.find(({ type }) => type === part)?.value)
+    .join('-')
 }
 
 export function validateDraft(
@@ -26,13 +41,7 @@ export function validateDraft(
   timezone: string,
   id: string,
 ) {
-  const format = new Intl.DateTimeFormat('en-CA', {
-    timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
-  })
-  const parts = format.formatToParts(date)
-  const localDate = ['year', 'month', 'day']
-    .map((part) => parts.find(({ type }) => type === part)?.value)
-    .join('-')
+  const localDate = localDateIn(date, timezone)
   const { sleep, ...optionFields } = draft
   const context = Object.fromEntries(Object.entries(optionFields).filter(([, value]) => value))
   const contextTags = Object.values(context)
