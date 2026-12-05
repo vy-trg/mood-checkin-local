@@ -75,7 +75,7 @@
     "average": "Average hours logged",
     "common": "Most frequently logged hours",
     "missing": "Check-ins without sleep hours",
-    "reminder": "You logged unpleasant feelings in your last two check-ins. If you’d like, take a moment to notice how you feel now or reach out to someone you trust."
+    "reminder": "You’ve logged unpleasant feelings on each of the last three days. If you’d like, take a moment to notice how you feel now or reach out to someone you trust."
   },
   "storage": {
     "title": "Where your data is",

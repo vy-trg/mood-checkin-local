@@ -1,7 +1,8 @@
 import { getLocalWeek, timestampInMilliseconds } from '../../domain/checkin-time'
 import { calculateWeeklyPatterns } from '../../domain/insights'
 import type { CheckIn } from '../../types/checkin'
-import { getCheckInReminder } from '../support/support-resources'
+import { localDateIn } from '../check-in/check-in-service'
+import { shouldShowGentleReminder } from '../support/support-resources'
 
 export function getWeeklyInsights(checkIns: readonly CheckIn[], now: Date) {
   const window = getLocalWeek(now)
@@ -13,6 +14,9 @@ export function getWeeklyInsights(checkIns: readonly CheckIn[], now: Date) {
   return {
     window,
     patterns: calculateWeeklyPatterns(current, window),
-    hasReminder: getCheckInReminder(current) !== null,
+    hasReminder: shouldShowGentleReminder(
+      checkIns,
+      localDateIn(now, Intl.DateTimeFormat().resolvedOptions().timeZone),
+    ),
   }
 }

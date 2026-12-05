@@ -75,7 +75,7 @@
     "average": "Số giờ ngủ trung bình đã ghi",
     "common": "Số giờ ngủ được ghi nhiều nhất",
     "missing": "Lần ghi nhận chưa có số giờ ngủ",
-    "reminder": "Bạn đã ghi nhận cảm xúc khó chịu trong hai lần gần nhất. Nếu muốn, bạn có thể dành một chút thời gian để lắng nghe cảm xúc hiện tại hoặc trò chuyện với người bạn tin tưởng."
+    "reminder": "Bạn đã ghi nhận cảm xúc khó chịu trong ba ngày liên tiếp gần đây. Nếu muốn, bạn có thể dành một chút thời gian để lắng nghe cảm xúc hiện tại hoặc trò chuyện với người bạn tin tưởng."
   },
   "storage": {
     "title": "Dữ liệu của bạn được lưu ở đâu?",

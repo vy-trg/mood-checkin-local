@@ -1,4 +1,3 @@
-import { timestampInMilliseconds } from '../../domain/checkin-time'
 import type { CheckIn } from '../../types/checkin'
 
 export const AUSTRALIAN_SUPPORT_RESOURCES = [
@@ -35,21 +34,25 @@ export const AUSTRALIAN_SUPPORT_RESOURCES = [
 export const MINDFRAME_LANGUAGE_GUIDELINES_URL =
   'https://cdn.mindframe.org.au/assets/src/uploads/Our_words_matter_Guidelines_for_language_use.pdf'
 
-type ZoneCheckIn = Pick<CheckIn, 'createdAt' | 'selectedZone' | 'zone'>
+type ZoneCheckIn = Pick<CheckIn, 'localDate' | 'selectedZone' | 'zone'>
 
-/** Reflects the two most recent selections. For equal timestamps, later entries in the input are newer. */
-export function getCheckInReminder(checkIns: readonly ZoneCheckIn[]): string | null {
-  if (checkIns.length < 2) return null
+const DAY_MS = 24 * 60 * 60 * 1000
 
-  const recent = [...checkIns]
-    .sort((first, second) => timestampInMilliseconds(first.createdAt) - timestampInMilliseconds(second.createdAt))
-    .slice(-2)
-  const bothUnpleasant = recent.every((checkIn) => {
-    const zone = checkIn.selectedZone ?? checkIn.zone
-    return zone === 'tense-active' || zone === 'heavy-quiet'
-  })
+// Parse as UTC so day arithmetic is unaffected by the device's DST or time zone.
+function dayNumber(localDate: string): number {
+  const [year, month, day] = localDate.split('-').map(Number)
+  return Date.UTC(year, month - 1, day) / DAY_MS
+}
 
-  return bothUnpleasant
-    ? 'You logged unpleasant feelings in your last two check-ins. If you’d like, take a moment to notice how you feel now or reach out to someone you trust.'
-    : null
+/** True when each of the 3 consecutive local dates ending today or yesterday has an unpleasant check-in. */
+export function shouldShowGentleReminder(checkIns: readonly ZoneCheckIn[], today: string): boolean {
+  const unpleasantDays = new Set(checkIns
+    .filter((checkIn) => {
+      const zone = checkIn.selectedZone ?? checkIn.zone
+      return checkIn.localDate && (zone === 'tense-active' || zone === 'heavy-quiet')
+    })
+    .map(({ localDate }) => dayNumber(localDate as string)))
+  const todayNumber = dayNumber(today)
+  return [todayNumber, todayNumber - 1].some((end) =>
+    [end, end - 1, end - 2].every((date) => unpleasantDays.has(date)))
 }

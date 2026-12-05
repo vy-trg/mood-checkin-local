@@ -21,7 +21,7 @@ const checkIn: CheckIn = {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('weekly insights', () => {
-  it('renders bilingual observations, counts, context, sleep and a gentle reminder', () => {
+  it('renders bilingual observations, counts, context and sleep', () => {
     const summary = getWeeklyInsights([
       checkIn,
       { ...checkIn, id: 'two', createdAt: friday.getTime(), selectedZone: 'tense-active', sleepHours: undefined, contextTags: ['home', 'hobbies'] },
@@ -39,11 +39,22 @@ describe('weekly insights', () => {
     expect(english).toContain('<span>Sad</span><strong>2</strong>')
     expect(english).toContain('<span>Home</span><strong>2</strong>')
     expect(english).toContain('<dt>Average hours logged</dt><dd>8</dd>')
-    expect(english).toContain('You logged unpleasant feelings in your last two check-ins.')
+    expect(summary.hasReminder).toBe(false)
     expect(english).not.toMatch(/Private note|diagnos|symptom|caused|because|Anxious/)
     expect(vietnamese).toContain('<span>Buồn</span><strong>2</strong>')
     expect(vietnamese).toContain('<span>Sở thích</span><strong>1</strong>')
-    expect(vietnamese).toContain('Bạn đã ghi nhận cảm xúc khó chịu trong hai lần gần nhất.')
+  })
+
+  it('shows a gentle reminder after three unpleasant days, using check-ins from before this week', () => {
+    const days = ['2026-11-29', '2026-11-30', '2026-12-01'].map((localDate, index) => (
+      { ...checkIn, id: localDate, localDate, createdAt: monday.getTime() + (index - 1) * 86_400_000 }
+    ))
+    const summary = getWeeklyInsights(days, new Date(2026, 11, 2, 12))
+    expect(summary.hasReminder).toBe(true)
+    expect(renderToStaticMarkup(<WeeklyReport language="en" summary={summary} />))
+      .toContain('You’ve logged unpleasant feelings on each of the last three days.')
+    expect(renderToStaticMarkup(<WeeklyReport language="vi" summary={summary} />))
+      .toContain('Bạn đã ghi nhận cảm xúc khó chịu trong ba ngày liên tiếp gần đây.')
   })
 
   it('renders an empty state without optional observations', () => {
