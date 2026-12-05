@@ -36,3 +36,4 @@ a { color: var(--accent); }
 .data-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 dialog { max-width: 32rem; border: 1px solid var(--line); padding: 1.25rem; }
 dialog::backdrop { background: rgb(0 0 0 / 0.4); }
+summary h2 { display: inline; font-size: inherit; }

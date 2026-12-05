@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
-import { DataControls, SourceNotes, StorageDetails } from '../features/about/AboutView'
+import { AboutView, DataControls, SourceNotes, StorageDetails } from '../features/about/AboutView'
 import { DemoBadge, DemoControls } from '../features/demo/DemoControls'
 import { DemoSession } from '../features/demo/demo-session'
 import { toggleDemo } from '../features/demo/demo-controls'
@@ -149,6 +149,20 @@ describe('About data controls and word sources', () => {
     expect(html).toContain('can’t be undone')
     expect(html).toContain('Export first')
     expect(repository.getAll).not.toHaveBeenCalled()
+  })
+
+  it('gives the About page one h1 and h2 sections in order', () => {
+    const repository = { getAll: vi.fn(() => new Promise<CheckIn[]>(() => {})), save: vi.fn(), remove: vi.fn(), clear: vi.fn() }
+    for (const [language, title] of [['en', 'About'], ['vi', 'Giới thiệu']] as const) {
+      const html = renderToStaticMarkup(<AboutView language={language} mode="local" repository={repository} />)
+      expect(html.match(/<h1>/g)).toHaveLength(1)
+      expect(html).toContain(`<h1>${title}</h1>`)
+      const outline = [...html.matchAll(/<(h[1-3])[^>]*>([^<]*)<\/h[1-3]>/g)].map(([, tag, text]) => `${tag}:${text}`)
+      const copy = language === 'en'
+        ? ['h1:About', 'h2:Where your data is', 'h3:Browser storage persistence', 'h2:Your data', 'h2:Delete all check-ins?', 'h2:Sources and limitations', 'h3:Vietnamese words']
+        : ['h1:Giới thiệu', 'h2:Dữ liệu của bạn được lưu ở đâu?', 'h3:Lưu trữ lâu dài trong trình duyệt', 'h2:Dữ liệu của bạn', 'h2:Xóa tất cả các lần ghi nhận?', 'h2:Nguồn dữ liệu và giới hạn', 'h3:Từ tiếng Việt']
+      expect(outline).toEqual(copy)
+    }
   })
 
   it('links Wiktionary words and names VnEmoLex for the rest', () => {

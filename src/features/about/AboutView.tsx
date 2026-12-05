@@ -12,7 +12,7 @@ export function SourceNotes({ language }: { language: Language }) {
   const copy = messages[language]
   return (
     <details className="source-notes">
-      <summary>{copy.sources}</summary>
+      <summary><h2>{copy.sources}</h2></summary>
       <p>{copy.unrated}</p>
       <ul className="source-list" lang="en">
         {getSourceReferences().map((source) => (
@@ -45,9 +45,9 @@ export function StorageDetails({ language, status }: { language: Language; statu
   const copy = messages[language]
   return (
     <>
-      <h1>{copy.storage.title}</h1>
+      <h2>{copy.storage.title}</h2>
       <p>{copy.privacy}</p>
-      <h2>{copy.storage.persistLabel}</h2>
+      <h3>{copy.storage.persistLabel}</h3>
       <p role="status">{copy.storage[status ?? 'pending']}</p>
     </>
   )
@@ -146,6 +146,7 @@ export function AboutView({ language, mode, repository }: { language: Language; 
 
   return (
     <section className="flow overview">
+      <h1>{copy.about}</h1>
       <p>{copy.aboutIntro}</p>
       <p>{copy.clinicalNote}</p>
       <StorageDetails language={language} status={status} />
