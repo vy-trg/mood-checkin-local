@@ -69,7 +69,7 @@ function App() {
             sourceNotes={<SourceNotes language={language} />} />
         </div>
         {view === 'insights' && <WeeklyInsights key={mode} language={language} repository={service.session.repository} />}
-        {view === 'about' && <AboutView key={mode} language={language} mode={mode} />}
+        {view === 'about' && <AboutView key={mode} language={language} mode={mode} repository={service.session.repository} />}
       </main>
     </>
   )

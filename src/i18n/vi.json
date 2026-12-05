@@ -83,5 +83,26 @@
     "unsupported": "Trình duyệt này không cho ứng dụng kiểm tra trạng thái lưu trữ lâu dài.",
     "unknown": "Chưa kiểm tra được trạng thái lưu trữ của trình duyệt.",
     "not-applicable": "Các lần ghi nhận dùng thử chỉ nằm trong bộ nhớ tạm cho đến khi bạn thoát hoặc tải lại trang."
+  },
+  "aboutIntro": "Mood Check-in giúp bạn nhận ra cảm xúc của mình bằng cách chọn một vùng cảm xúc và một từ phù hợp. Các lần ghi nhận được lưu trong trình duyệt này để bạn xem lại mỗi tuần.",
+  "yourData": {
+    "title": "Dữ liệu của bạn",
+    "export": "Xuất các lần ghi nhận",
+    "exportDone": "Các lần ghi nhận đã được tải về dưới dạng tệp JSON.",
+    "exportError": "Chưa xuất được các lần ghi nhận. Bạn thử lại nhé.",
+    "delete": "Xóa tất cả các lần ghi nhận",
+    "deleteEmpty": "Chưa có lần ghi nhận nào để xóa.",
+    "confirmTitle": "Xóa tất cả các lần ghi nhận?",
+    "confirmBody": "Thao tác này xóa mọi lần ghi nhận đã lưu trong trình duyệt này và không thể hoàn tác. Nếu muốn giữ một bản, hãy xuất dữ liệu trước.",
+    "exportFirst": "Xuất dữ liệu trước",
+    "confirmDelete": "Xóa tất cả",
+    "cancel": "Hủy",
+    "deleted": "Đã xóa tất cả các lần ghi nhận trong trình duyệt này.",
+    "deleteError": "Chưa xóa được các lần ghi nhận. Bạn thử lại nhé.",
+    "demoDisabled": "Chế độ dùng thử không hỗ trợ xuất và xóa dữ liệu vì các lần ghi nhận dùng thử không được lưu lại."
+  },
+  "viWords": {
+    "title": "Từ tiếng Việt",
+    "vnemolex": "VnEmoLex"
   }
 }

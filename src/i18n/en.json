@@ -83,5 +83,26 @@
     "unsupported": "This browser doesn’t let the app check storage persistence.",
     "unknown": "The app couldn’t check your browser’s storage status.",
     "not-applicable": "Demo check-ins are held in memory until you exit or reload."
+  },
+  "aboutIntro": "Mood Check-in helps you notice how you feel by choosing a zone and a word that fits. Your check-ins stay in this browser, and you can look back on them each week.",
+  "yourData": {
+    "title": "Your data",
+    "export": "Export my check-ins",
+    "exportDone": "Your check-ins were downloaded as a JSON file.",
+    "exportError": "We couldn’t export your check-ins. Try again.",
+    "delete": "Delete all my check-ins",
+    "deleteEmpty": "There are no check-ins to delete.",
+    "confirmTitle": "Delete all check-ins?",
+    "confirmBody": "This removes every check-in saved in this browser. It can’t be undone. Export first if you want a copy.",
+    "exportFirst": "Export first",
+    "confirmDelete": "Delete all",
+    "cancel": "Cancel",
+    "deleted": "All check-ins in this browser were deleted.",
+    "deleteError": "We couldn’t delete your check-ins. Try again.",
+    "demoDisabled": "Export and delete are off in demo mode. Demo check-ins are not saved."
+  },
+  "viWords": {
+    "title": "Vietnamese words",
+    "vnemolex": "VnEmoLex"
   }
 }

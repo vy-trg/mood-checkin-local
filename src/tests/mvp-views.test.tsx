@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
-import { SourceNotes, StorageDetails } from '../features/about/AboutView'
+import { DataControls, SourceNotes, StorageDetails } from '../features/about/AboutView'
 import { DemoBadge, DemoControls } from '../features/demo/DemoControls'
 import { DemoSession } from '../features/demo/demo-session'
 import { toggleDemo } from '../features/demo/demo-controls'
@@ -108,6 +108,7 @@ describe('support, about and demo UI', () => {
       getAll: vi.fn().mockRejectedValue(new Error('Unexpected personal read')),
       save: vi.fn(),
       remove: vi.fn(),
+      clear: vi.fn(),
     }
     const access = vi.fn(() => { throw new Error('Unexpected IndexedDB access') })
     vi.stubGlobal('indexedDB', undefined)
@@ -134,5 +135,26 @@ describe('support, about and demo UI', () => {
     expect(personal.save).not.toHaveBeenCalled()
     expect(personal.remove).not.toHaveBeenCalled()
     expect(access).not.toHaveBeenCalled()
+  })
+})
+
+describe('About data controls and word sources', () => {
+  const repository = { getAll: vi.fn(), save: vi.fn(), remove: vi.fn(), clear: vi.fn() }
+
+  it('disables export and delete in demo mode with a note', () => {
+    const html = renderToStaticMarkup(<DataControls language="en" mode="demo" repository={repository} />)
+    expect(html).toContain('Export and delete are off in demo mode')
+    expect(html.match(/<button type="button" disabled=""/g)).toHaveLength(2)
+    expect(html).toContain('<dialog')
+    expect(html).toContain('can’t be undone')
+    expect(html).toContain('Export first')
+    expect(repository.getAll).not.toHaveBeenCalled()
+  })
+
+  it('links Wiktionary words and names VnEmoLex for the rest', () => {
+    const html = renderToStaticMarkup(<SourceNotes language="vi" />)
+    expect(html).toContain('Từ tiếng Việt')
+    expect(html).toContain('href="https://en.wiktionary.org/wiki/vui_mừng">Vui mừng</a>')
+    expect(html).toContain('Hào hứng <span lang="en">(VnEmoLex)</span>')
   })
 })
