@@ -1,6 +1,6 @@
 import { IDBDatabase, IDBFactory, IDBObjectStore, IDBVersionChangeEvent } from 'fake-indexeddb'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { IndexedDBRepository } from '../storage/indexed-db'
+import { IndexedDBRepository, upgradeSchema } from '../storage/indexed-db'
 import { MemoryRepository } from '../storage/memory-repository'
 import type { CheckIn } from '../types/checkin'
 import { makeCheckIn } from './fixtures'
@@ -96,6 +96,27 @@ describe('IndexedDBRepository', () => {
         .toEqual(['createdAt', 'emotionId', 'localDate', 'zone'])
       await expect(resultOf(transaction.objectStore('settings').get('language')))
         .resolves.toEqual({ key: 'language', value: 'vi' })
+    } finally {
+      db.close()
+    }
+  })
+
+  it('keeps v2 check-ins through a later upgrade', async () => {
+    const repository = new IndexedDBRepository()
+    await repository.save(checkIn)
+
+    const v3 = indexedDB.open(dbName, 3)
+    const oldVersions: number[] = []
+    v3.onupgradeneeded = (event) => {
+      oldVersions.push(event.oldVersion)
+      upgradeSchema(v3.result, event.oldVersion)
+    }
+    const db = await resultOf(v3)
+    try {
+      expect(oldVersions).toEqual([2])
+      const checkIns = db.transaction('checkins').objectStore('checkins')
+      expect(Array.from(checkIns.indexNames)).toEqual(['createdAt', 'emotionId', 'localDate', 'zone'])
+      await expect(resultOf(checkIns.getAll())).resolves.toEqual([checkIn])
     } finally {
       db.close()
     }

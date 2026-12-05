@@ -4,6 +4,21 @@ const DATABASE_NAME = 'mood-checkin-local'
 const DATABASE_VERSION = 2
 const CHECKINS = 'checkins'
 
+/** Applies each schema step newer than oldVersion, so later upgrades never touch existing records. */
+export function upgradeSchema(db: IDBDatabase, oldVersion: number): void {
+  if (oldVersion < 2) {
+    // v1 stored a different record shape. The app never shipped, so dropping it loses no user data.
+    if (db.objectStoreNames.contains(CHECKINS)) db.deleteObjectStore(CHECKINS)
+    const checkIns = db.createObjectStore(CHECKINS, { keyPath: 'id' })
+    for (const keyPath of ['createdAt', 'localDate', 'zone', 'emotionId']) {
+      checkIns.createIndex(keyPath, keyPath, { unique: false })
+    }
+  }
+  if (!db.objectStoreNames.contains('settings')) {
+    db.createObjectStore('settings', { keyPath: 'key' })
+  }
+}
+
 export class IndexedDBRepository implements CheckInRepository {
   private connection?: Promise<IDBDatabase>
 
@@ -22,7 +37,7 @@ export class IndexedDBRepository implements CheckInRepository {
       request.onerror = () => {
         reject(upgradeError ?? request.error ?? new Error('Could not open the check-in database.'))
       }
-      request.onupgradeneeded = () => {
+      request.onupgradeneeded = (event) => {
         const transaction = request.transaction
         if (!transaction) return
         if (abandoned) {
@@ -31,16 +46,7 @@ export class IndexedDBRepository implements CheckInRepository {
         }
 
         try {
-          const db = request.result
-          // v1 stored a different record shape. The app never shipped, so dropping it loses no user data.
-          if (db.objectStoreNames.contains(CHECKINS)) db.deleteObjectStore(CHECKINS)
-          const checkIns = db.createObjectStore(CHECKINS, { keyPath: 'id' })
-          for (const keyPath of ['createdAt', 'localDate', 'zone', 'emotionId']) {
-            checkIns.createIndex(keyPath, keyPath, { unique: false })
-          }
-          if (!db.objectStoreNames.contains('settings')) {
-            db.createObjectStore('settings', { keyPath: 'key' })
-          }
+          upgradeSchema(request.result, event.oldVersion)
         } catch (error) {
           upgradeError = error
           transaction.abort()
