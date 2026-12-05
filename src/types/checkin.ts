@@ -33,4 +33,5 @@ export interface CheckInRepository {
   getAll(): Promise<CheckIn[]>
   save(checkIn: CheckIn): Promise<void>
   remove(id: CheckIn['id']): Promise<void>
+  clear(): Promise<void>
 }

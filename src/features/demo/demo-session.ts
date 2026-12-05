@@ -40,6 +40,7 @@ export class DemoSession {
       },
       save: async (record) => activeRecords().save(record),
       remove: async (id) => activeRecords().remove(id),
+      clear: async () => activeRecords().clear(),
     }
 
     this.demo = { records, repository }
@@ -54,7 +55,7 @@ export class DemoSession {
   }
 
   exitDemo(): void {
-    this.demo?.records.clear()
+    void this.demo?.records.clear()
     this.demo = undefined
   }
 }

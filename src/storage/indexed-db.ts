@@ -123,4 +123,8 @@ export class IndexedDBRepository implements CheckInRepository {
   async remove(id: CheckIn['id']): Promise<void> {
     await this.transact('readwrite', (store) => store.delete(id))
   }
+
+  async clear(): Promise<void> {
+    await this.transact('readwrite', (store) => store.clear())
+  }
 }

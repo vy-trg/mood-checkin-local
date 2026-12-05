@@ -21,7 +21,7 @@ export class MemoryRepository implements CheckInRepository {
     this.records.delete(id)
   }
 
-  clear(): void {
+  async clear(): Promise<void> {
     this.records.clear()
   }
 }
