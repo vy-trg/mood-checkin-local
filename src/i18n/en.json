@@ -56,6 +56,8 @@
     "beyond-blue": "Mental health counselling and support.",
     "13yarn": "Crisis support for Aboriginal and Torres Strait Islander people."
   },
+  "updateReady": "New version available",
+  "updateReload": "Reload",
   "nav": "Main views",
   "checkIn": "Check-in",
   "insights": "This week",
