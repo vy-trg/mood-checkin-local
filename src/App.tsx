@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { AppMode } from './types/app-mode'
 import { messages } from './i18n/messages'
 import type { Language } from './i18n/messages'
@@ -8,6 +8,7 @@ import { CheckInService } from './features/check-in/check-in-service'
 import { DemoBadge, DemoControls } from './features/demo/DemoControls'
 import { toggleDemo } from './features/demo/demo-controls'
 import { WeeklyInsights } from './features/insights/WeeklyInsights'
+import { useHeaderHeight } from './features/layout/header-height'
 import { UpdateBar } from './features/pwa/UpdateBar'
 import { SupportMenu } from './features/support/SupportMenu'
 import './App.css'
@@ -22,6 +23,8 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [demoError, setDemoError] = useState(false)
   const copy = messages[language]
+  const header = useRef<HTMLElement>(null)
+  useHeaderHeight(header)
 
   useEffect(() => { document.documentElement.lang = language }, [language])
 
@@ -42,7 +45,7 @@ function App() {
   return (
     <>
       <UpdateBar language={language} />
-      <header className="site-header">
+      <header className="site-header" ref={header}>
         <div className="header-inner">
           <div className="wordmark"><span className="brand-mark" aria-hidden="true" />{copy.brand}</div>
           <div className="header-actions">

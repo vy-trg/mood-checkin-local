@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
 import { validateCheckIn } from '../domain/validation'
 import { CheckInService, dataset, termsForZone, validateDraft, zones } from '../features/check-in/check-in-service'
-import { TermPicker, ZoneGrid } from '../features/check-in/CheckInFlow'
+import { TermPicker, ZoneChip, ZoneGrid } from '../features/check-in/CheckInFlow'
 import { DemoSession } from '../features/demo/demo-session'
 import { messages } from '../i18n/messages'
 import { IndexedDBRepository } from '../storage/indexed-db'
@@ -17,6 +17,15 @@ const selection = { zone: 'tense-active', term, language: 'vi' } as const
 afterEach(() => vi.unstubAllGlobals())
 
 describe('bilingual check-in presentation', () => {
+  it('shows the chosen zone name and description in the chip, in vi and en', () => {
+    for (const language of ['vi', 'en'] as const) {
+      const { name, description } = messages[language].zones['heavy-quiet']
+      const markup = renderToStaticMarkup(<ZoneChip copy={messages[language]} zone="heavy-quiet" />)
+      expect(markup).toContain('zone-chip heavy-quiet')
+      expect(markup).toContain('<strong>' + name + '</strong> · ' + description)
+    }
+  })
+
   it('renders the default Vietnamese UI and both language controls', () => {
     const markup = renderToStaticMarkup(<App />)
     expect(markup).toContain(messages.vi.zoneTitle)
