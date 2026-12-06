@@ -30,6 +30,15 @@ export function ZoneGrid({ copy, choose }: { copy: Messages; choose: (zone: Emot
   )
 }
 
+export function ZoneChip({ copy, zone }: { copy: Messages; zone: EmotionZone }) {
+  return (
+    <p className={'zone-chip ' + zone}>
+      <span className="zone-mark" aria-hidden="true" />
+      <strong>{copy.zones[zone].name}</strong> · {copy.zones[zone].description}
+    </p>
+  )
+}
+
 export function TermPicker({ language, terms, choose }: {
   language: Language
   terms: readonly Term[]
@@ -138,6 +147,7 @@ export function CheckInFlow({ language, mode, service, onBusy, sourceNotes }: {
           {!zone && <ZoneGrid copy={copy} choose={setZone} />}
           {zone && !selection && groups && (
             <>
+              <ZoneChip copy={copy} zone={zone} />
               <TermPicker language={language} terms={groups.inZone} choose={(term) => setSelection({ zone, term, language })} />
               {groups.unplaced.length > 0 && (
                 <>

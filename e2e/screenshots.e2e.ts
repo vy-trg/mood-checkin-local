@@ -26,9 +26,9 @@ test('README screenshots (Demo Mode only)', async ({ page }) => {
   await page.getByRole('button', { name: /^Nặng lòng/ }).click()
   const word = page.getByRole('button', { name: /^Tủi thân/ })
   await expect(word).toBeVisible()
-  // Taller viewport for this shot only, so the zone heading and the word fit together.
-  await page.setViewportSize({ width: 390, height: 1400 })
-  await page.evaluate('window.scrollTo(0, 0)')
+  // The sticky zone chip stays on screen, so scrolling the word into view shows both.
+  await word.scrollIntoViewIfNeeded()
+  await expect(page.locator('.zone-chip')).toBeInViewport()
   await page.mouse.move(0, 0)
   await page.screenshot({ animations: 'disabled', path: `${dir}/word-picker.png` })
 })

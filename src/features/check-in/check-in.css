@@ -39,6 +39,9 @@
 .bright-active { --region: var(--bright); --mark-radius: 50%; }
 .heavy-quiet { --region: var(--heavy); --mark-radius: 45% 45% 15% 15%; }
 .calm-quiet { --region: var(--calm); --mark-radius: 45% 15% 45% 15%; }
+/* Stays under the sticky header (height published by useHeaderHeight) while the word list scrolls. */
+.zone-chip { position: sticky; top: calc(var(--header-h, 4.3rem) + .5rem); z-index: 1; display: flex; align-items: center; gap: .5rem; width: fit-content; max-width: 100%; margin: 0 0 1rem; padding: .45rem .85rem; border: 1px solid var(--line); border-radius: 1.4rem; background: var(--region); box-shadow: 0 0 0 .5rem var(--panel); font-size: .9rem; }
+.zone-chip .zone-mark { width: .9rem; height: .9rem; margin: 0; flex: none; }
 .term { min-height: 5rem; background: var(--paper); }
 .term small { color: var(--alert); }
 .context, .source-notes { margin: 1rem 0; }
