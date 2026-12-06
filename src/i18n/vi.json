@@ -25,6 +25,7 @@
   "termTitle": "Từ nào hợp với cảm xúc của bạn?",
   "termIntro": "Chọn từ diễn tả đúng nhất cảm giác của bạn.",
   "sources": "Nguồn dữ liệu và giới hạn",
+  "showSources": "Xem nguồn",
   "unrated": "Các từ được nhóm theo vùng dựa trên đánh giá tiếng Anh của NRC VAD Lexicon. Từ được đánh giá gần mức trung tính nằm trong mục “Chưa chắc thuộc vùng nào”. Dữ liệu công bố phản ánh cách một nhóm người đánh giá từ ngữ. Bạn tự chọn vùng phù hợp với mình.",
   "unplacedHeading": "Chưa chắc thuộc vùng nào",
   "inferred": "Tiếng Anh không có từ tương đương. Vị trí dựa trên từ “{en}”.",

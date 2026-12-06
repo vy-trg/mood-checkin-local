@@ -11,33 +11,36 @@ import type { StoragePersistenceStatus } from './about-info'
 export function SourceNotes({ language }: { language: Language }) {
   const copy = messages[language]
   return (
-    <details className="source-notes">
-      <summary><h2>{copy.sources}</h2></summary>
-      <p>{copy.unrated}</p>
-      <ul className="source-list" lang="en">
-        {getSourceReferences().map((source) => (
-          <li key={source.id}>
-            <a href={source.url}><strong>{source.name}</strong></a>
-            <p>{source.license}</p><p>{source.attribution}</p><p>{source.limitations}</p>
-          </li>
-        ))}
-      </ul>
-      <p lang="en">
-        This application makes use of the{' '}
-        <a href="https://saifmohammad.com/WebPages/nrc-vad.html">NRC Valence, Arousal, and Dominance Lexicon</a>,
-        created by Saif M. Mohammad at the National Research Council Canada.
-      </p>
-      <h3>{copy.viWords.title}</h3>
-      <ul className="source-list" lang="vi">
-        {dataset.emotions.map((emotion) => (
-          <li key={emotion.id}>
-            {emotion.viUrl
-              ? <a href={emotion.viUrl}>{emotion.labels.vi}</a>
-              : <>{emotion.labels.vi} <span lang="en">({emotion.viSource === 'vnemolex' ? copy.viWords.vnemolex : 'Wiktionary'})</span></>}
-          </li>
-        ))}
-      </ul>
-    </details>
+    <>
+      <h2>{copy.sources}</h2>
+      <details className="source-notes">
+        <summary>{copy.showSources}</summary>
+        <p>{copy.unrated}</p>
+        <ul className="source-list" lang="en">
+          {getSourceReferences().map((source) => (
+            <li key={source.id}>
+              <a href={source.url}><strong>{source.name}</strong></a>
+              <p>{source.license}</p><p>{source.attribution}</p><p>{source.limitations}</p>
+            </li>
+          ))}
+        </ul>
+        <p lang="en">
+          This application makes use of the{' '}
+          <a href="https://saifmohammad.com/WebPages/nrc-vad.html">NRC Valence, Arousal, and Dominance Lexicon</a>,
+          created by Saif M. Mohammad at the National Research Council Canada.
+        </p>
+        <h3>{copy.viWords.title}</h3>
+        <ul className="source-list" lang="vi">
+          {dataset.emotions.map((emotion) => (
+            <li key={emotion.id}>
+              {emotion.viUrl
+                ? <a href={emotion.viUrl}>{emotion.labels.vi}</a>
+                : <>{emotion.labels.vi} <span lang="en">({emotion.viSource === 'vnemolex' ? copy.viWords.vnemolex : 'Wiktionary'})</span></>}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </>
   )
 }
 

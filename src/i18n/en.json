@@ -25,6 +25,7 @@
   "termTitle": "What word fits best?",
   "termIntro": "Pick a word that feels right to you.",
   "sources": "Sources and limitations",
+  "showSources": "Show sources",
   "unrated": "Words are grouped by zone using English ratings from the NRC VAD Lexicon. Words rated close to neutral are listed under “Not sure which zone”. Published ratings describe how groups rated words, and your zone is yours to choose.",
   "unplacedHeading": "Not sure which zone",
   "inferred": "No exact English equivalent. Placed using “{en}”.",

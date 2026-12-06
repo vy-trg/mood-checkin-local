@@ -162,6 +162,8 @@ describe('About data controls and word sources', () => {
         ? ['h1:About', 'h2:Where your data is', 'h3:Browser storage persistence', 'h2:Your data', 'h2:Delete all check-ins?', 'h2:Sources and limitations', 'h3:Vietnamese words']
         : ['h1:Giới thiệu', 'h2:Dữ liệu của bạn được lưu ở đâu?', 'h3:Lưu trữ lâu dài trong trình duyệt', 'h2:Dữ liệu của bạn', 'h2:Xóa tất cả các lần ghi nhận?', 'h2:Nguồn dữ liệu và giới hạn', 'h3:Từ tiếng Việt']
       expect(outline).toEqual(copy)
+      expect(html).toContain(`<summary>${language === 'en' ? 'Show sources' : 'Xem nguồn'}</summary>`)
+      expect(html).not.toMatch(/<summary>[^]*?<h[1-6][^]*?<\/summary>/)
     }
   })
 
