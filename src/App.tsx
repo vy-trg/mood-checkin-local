@@ -66,10 +66,10 @@ function App() {
         {demoError && <p className="mode-message" role="alert">{copy.demoError}</p>}
         <div hidden={view !== 'checkIn'}>
           <CheckInFlow key={mode} language={language} mode={mode} service={service} onBusy={setBusy}
-            sourceNotes={<SourceNotes language={language} />} />
+            sourceNotes={<SourceNotes language={language} showHeading={false} />} />
         </div>
         {view === 'insights' && <WeeklyInsights key={mode} language={language} repository={service.session.repository} />}
-        {view === 'about' && <AboutView key={mode} language={language} mode={mode} />}
+        {view === 'about' && <AboutView key={mode} language={language} mode={mode} repository={service.session.repository} />}
       </main>
     </>
   )

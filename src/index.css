@@ -32,3 +32,7 @@ button:active:not(:disabled) { box-shadow: inset 0 0 0 1px var(--accent); }
 h1 { font: 500 clamp(2rem, 5vw, 3.35rem)/1.13 var(--display-font); min-width: 0; text-wrap: balance; overflow-wrap: break-word; margin: 0; }
 p { line-height: 1.55; }
 a { color: var(--accent); }
+
+.data-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+dialog { max-width: 32rem; border: 1px solid var(--line); padding: 1.25rem; }
+dialog::backdrop { background: rgb(0 0 0 / 0.4); }

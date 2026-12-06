@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
-import { SourceNotes, StorageDetails } from '../features/about/AboutView'
+import { AboutView, DataControls, SourceNotes, StorageDetails } from '../features/about/AboutView'
 import { DemoBadge, DemoControls } from '../features/demo/DemoControls'
 import { DemoSession } from '../features/demo/demo-session'
 import { toggleDemo } from '../features/demo/demo-controls'
@@ -108,6 +108,7 @@ describe('support, about and demo UI', () => {
       getAll: vi.fn().mockRejectedValue(new Error('Unexpected personal read')),
       save: vi.fn(),
       remove: vi.fn(),
+      clear: vi.fn(),
     }
     const access = vi.fn(() => { throw new Error('Unexpected IndexedDB access') })
     vi.stubGlobal('indexedDB', undefined)
@@ -134,5 +135,54 @@ describe('support, about and demo UI', () => {
     expect(personal.save).not.toHaveBeenCalled()
     expect(personal.remove).not.toHaveBeenCalled()
     expect(access).not.toHaveBeenCalled()
+  })
+})
+
+describe('About data controls and word sources', () => {
+  const repository = { getAll: vi.fn(), save: vi.fn(), remove: vi.fn(), clear: vi.fn() }
+
+  it('disables export and delete in demo mode with a note', () => {
+    const html = renderToStaticMarkup(<DataControls language="en" mode="demo" repository={repository} />)
+    expect(html).toContain('Export and delete are off in demo mode')
+    expect(html.match(/<button type="button" disabled=""/g)).toHaveLength(2)
+    expect(html).toContain('<dialog')
+    expect(html).toContain('can’t be undone')
+    expect(html).toContain('Export first')
+    expect(repository.getAll).not.toHaveBeenCalled()
+  })
+
+  it('gives the About page one h1 and h2 sections in order', () => {
+    const repository = { getAll: vi.fn(() => new Promise<CheckIn[]>(() => {})), save: vi.fn(), remove: vi.fn(), clear: vi.fn() }
+    for (const [language, title] of [['en', 'About'], ['vi', 'Giới thiệu']] as const) {
+      const html = renderToStaticMarkup(<AboutView language={language} mode="local" repository={repository} />)
+      expect(html.match(/<h1>/g)).toHaveLength(1)
+      expect(html).toContain(`<h1>${title}</h1>`)
+      const outline = [...html.matchAll(/<(h[1-3])[^>]*>([^<]*)<\/h[1-3]>/g)].map(([, tag, text]) => `${tag}:${text}`)
+      const copy = language === 'en'
+        ? ['h1:About', 'h2:Where your data is', 'h3:Browser storage persistence', 'h2:Your data', 'h2:Delete all check-ins?', 'h2:Sources and limitations', 'h3:Vietnamese words']
+        : ['h1:Giới thiệu', 'h2:Dữ liệu của bạn được lưu ở đâu?', 'h3:Lưu trữ lâu dài trong trình duyệt', 'h2:Dữ liệu của bạn', 'h2:Xóa tất cả các lần ghi nhận?', 'h2:Nguồn dữ liệu và giới hạn', 'h3:Từ tiếng Việt']
+      expect(outline).toEqual(copy)
+      expect(html).toContain(`<summary>${language === 'en' ? 'Show sources' : 'Xem nguồn'}</summary>`)
+      expect(html).not.toMatch(/<summary>[^]*?<h[1-6][^]*?<\/summary>/)
+    }
+  })
+
+  it('shows a sources h2 by default and a self-describing summary without it', () => {
+    for (const [language, sources, show] of [['en', 'Sources and limitations', 'Show sources'], ['vi', 'Nguồn dữ liệu và giới hạn', 'Xem nguồn']] as const) {
+      const withHeading = renderToStaticMarkup(<SourceNotes language={language} />)
+      expect(withHeading).toContain(`<h2>${sources}</h2>`)
+      expect(withHeading).toContain(`<summary>${show}</summary>`)
+
+      const withoutHeading = renderToStaticMarkup(<SourceNotes language={language} showHeading={false} />)
+      expect(withoutHeading).not.toContain('<h2')
+      expect(withoutHeading).toContain(`<summary>${sources}</summary>`)
+    }
+  })
+
+  it('links Wiktionary words and names VnEmoLex for the rest', () => {
+    const html = renderToStaticMarkup(<SourceNotes language="vi" />)
+    expect(html).toContain('Từ tiếng Việt')
+    expect(html).toContain('href="https://en.wiktionary.org/wiki/vui_mừng">Vui mừng</a>')
+    expect(html).toContain('Hào hứng <span lang="en">(VnEmoLex)</span>')
   })
 })

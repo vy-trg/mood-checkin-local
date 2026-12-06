@@ -37,6 +37,16 @@ describe.each([IndexedDBRepository, MemoryRepository])('%s contract', (Repositor
     await expect(repository.getAll()).resolves.toEqual([earlierKey])
   })
 
+  it('clears all check-ins', async () => {
+    const repository = new Repository()
+    await repository.clear()
+    await Promise.all([repository.save(checkIn), repository.save(makeCheckIn({ id: 'B' }))])
+    await repository.clear()
+    await expect(repository.getAll()).resolves.toEqual([])
+    await repository.save(checkIn)
+    await expect(repository.getAll()).resolves.toEqual([checkIn])
+  })
+
   it('snapshots caller data and returns independent copies', async () => {
     const input = structuredClone(checkIn)
     const repository = new Repository()
@@ -119,6 +129,26 @@ describe('IndexedDBRepository', () => {
       await expect(resultOf(checkIns.getAll())).resolves.toEqual([checkIn])
     } finally {
       db.close()
+    }
+  })
+
+  it('clears check-ins but keeps settings', async () => {
+    const repository = new IndexedDBRepository()
+    await repository.save(checkIn)
+    const db = await resultOf(indexedDB.open(dbName))
+    try {
+      await resultOf(db.transaction('settings', 'readwrite').objectStore('settings').put({ key: 'language', value: 'vi' }))
+    } finally {
+      db.close()
+    }
+    await repository.clear()
+    await expect(repository.getAll()).resolves.toEqual([])
+    const reopened = await resultOf(indexedDB.open(dbName))
+    try {
+      await expect(resultOf(reopened.transaction('settings').objectStore('settings').get('language')))
+        .resolves.toEqual({ key: 'language', value: 'vi' })
+    } finally {
+      reopened.close()
     }
   })
 
@@ -221,7 +251,7 @@ describe('MemoryRepository', () => {
     await first.save(checkIn)
     await expect(second.getAll()).resolves.toEqual([])
     await second.save({ ...checkIn, sleepHours: 6 })
-    first.clear()
+    await first.clear()
     await expect(first.getAll()).resolves.toEqual([])
     await expect(second.getAll()).resolves.toEqual([{ ...checkIn, sleepHours: 6 }])
     expect(storageAccess).not.toHaveBeenCalled()
