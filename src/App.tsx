@@ -8,6 +8,7 @@ import { CheckInService } from './features/check-in/check-in-service'
 import { DemoBadge, DemoControls } from './features/demo/DemoControls'
 import { toggleDemo } from './features/demo/demo-controls'
 import { WeeklyInsights } from './features/insights/WeeklyInsights'
+import { UpdateBar } from './features/pwa/UpdateBar'
 import { SupportMenu } from './features/support/SupportMenu'
 import './App.css'
 
@@ -40,6 +41,7 @@ function App() {
 
   return (
     <>
+      <UpdateBar language={language} />
       <header className="site-header">
         <div className="header-inner">
           <div className="wordmark"><span className="brand-mark" aria-hidden="true" />{copy.brand}</div>
