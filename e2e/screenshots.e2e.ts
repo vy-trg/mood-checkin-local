@@ -26,7 +26,9 @@ test('README screenshots (Demo Mode only)', async ({ page }) => {
   await page.getByRole('button', { name: /^Nặng lòng/ }).click()
   const word = page.getByRole('button', { name: /^Tủi thân/ })
   await expect(word).toBeVisible()
-  // Center the word so the zone heading stays partly in view under the sticky header.
-  await word.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  // Taller viewport for this shot only, so the zone heading and the word fit together.
+  await page.setViewportSize({ width: 390, height: 1400 })
+  await page.evaluate('window.scrollTo(0, 0)')
+  await page.mouse.move(0, 0)
   await page.screenshot({ animations: 'disabled', path: `${dir}/word-picker.png` })
 })

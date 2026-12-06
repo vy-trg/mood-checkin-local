@@ -12,7 +12,7 @@ The app switches between Vietnamese and English at any time. These screenshots u
 
 ## The problem
 
-Vietnamese speakers, including students living away from home, often want to keep track of how they feel. Most mood apps are English-only and miss words like "tủi thân" or "bâng khuâng" that don't translate cleanly. Many people keep notes in a diary or a phone app, or don't track at all, and many apps ask for an account and send entries to a server. This app lets you name a feeling in either language in a few taps, keeps it on your device, and shows a plain summary of your week.
+Feelings show patterns only over weeks: for example, that Mondays often feel tiring, or that days after less than six hours of sleep come with more irritation. Asking an AI chat once can't show you that, because it doesn't keep your history, and a mood journal is private data many people don't want to send to an AI company. Bilingual people have one more gap: some feelings, like "tủi thân" or "hụt hẫng", have no clean English word, and most check-in apps are English-only. Mood Check-in lets you place a feeling on two axes (pleasant–unpleasant, more–less energy), pick a word in Vietnamese or English, add context such as where you were and how much you slept, and keeps every check-in on your device so you can look back week by week.
 
 ## Features
 
@@ -59,7 +59,7 @@ This is not a diagnostic or clinical tool. The wording follows [Mindframe's lang
 | [Wiktionary](https://en.wiktionary.org/wiki/Wiktionary:Copyrights) | CC BY-SA 4.0, per entry | Vietnamese translations. Each word taken from Wiktionary links to its own entry on the About page. |
 | [NRC VAD Lexicon](https://saifmohammad.com/WebPages/nrc-vad.html) | Non-commercial research and educational use | Zone placement only. |
 
-This project uses the NRC Valence, Arousal, and Dominance Lexicon, created by Saif M. Mohammad at the National Research Council Canada.
+This application makes use of the [NRC Valence, Arousal, and Dominance Lexicon](https://saifmohammad.com/WebPages/nrc-vad.html), created by Saif M. Mohammad at the National Research Council Canada.
 
 No NRC scores are redistributed. The app bundles only the zone label derived for each word. Raw NRC files stay out of GitHub and the app bundle. Attribution details are in [src/data/sources.json](src/data/sources.json).
 
@@ -69,6 +69,12 @@ No NRC scores are redistributed. The app bundles only the zone label derived for
 - The word list is small: 51 words.
 - iOS may clear website storage when the phone is low on space or the app goes unused. Export your check-ins regularly.
 - On iPhone, the Home Screen app and Safari have separate storage. Check-ins saved in one don't appear in the other.
+
+## Roadmap (not built yet)
+
+- Check-in reminders a few times a day
+- Patterns by time of day, and alongside sleep and activity, written as observations ("on days you logged under 6 hours of sleep, you chose…"), never as causes
+- Short suggestions for each zone (a breathing exercise, a walk, writing a few lines), each linked to a published source
 
 ## Tech and testing
 
