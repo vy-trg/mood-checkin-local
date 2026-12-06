@@ -8,13 +8,13 @@ import { buildCheckInExport } from './export-checkins'
 import { getSourceReferences, getStoragePersistenceStatus } from './about-info'
 import type { StoragePersistenceStatus } from './about-info'
 
-export function SourceNotes({ language }: { language: Language }) {
+export function SourceNotes({ language, showHeading = true }: { language: Language; showHeading?: boolean }) {
   const copy = messages[language]
   return (
     <>
-      <h2>{copy.sources}</h2>
+      {showHeading && <h2>{copy.sources}</h2>}
       <details className="source-notes">
-        <summary>{copy.showSources}</summary>
+        <summary>{showHeading ? copy.showSources : copy.sources}</summary>
         <p>{copy.unrated}</p>
         <ul className="source-list" lang="en">
           {getSourceReferences().map((source) => (

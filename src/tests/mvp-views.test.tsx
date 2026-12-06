@@ -167,6 +167,18 @@ describe('About data controls and word sources', () => {
     }
   })
 
+  it('shows a sources h2 by default and a self-describing summary without it', () => {
+    for (const [language, sources, show] of [['en', 'Sources and limitations', 'Show sources'], ['vi', 'Nguồn dữ liệu và giới hạn', 'Xem nguồn']] as const) {
+      const withHeading = renderToStaticMarkup(<SourceNotes language={language} />)
+      expect(withHeading).toContain(`<h2>${sources}</h2>`)
+      expect(withHeading).toContain(`<summary>${show}</summary>`)
+
+      const withoutHeading = renderToStaticMarkup(<SourceNotes language={language} showHeading={false} />)
+      expect(withoutHeading).not.toContain('<h2')
+      expect(withoutHeading).toContain(`<summary>${sources}</summary>`)
+    }
+  })
+
   it('links Wiktionary words and names VnEmoLex for the rest', () => {
     const html = renderToStaticMarkup(<SourceNotes language="vi" />)
     expect(html).toContain('Từ tiếng Việt')
